@@ -23,13 +23,22 @@ USER = "adambht"
 OUT = Path(__file__).resolve().parent.parent / "assets" / "profile"
 FONT = "'Segoe UI Variable Display','SF Pro Display',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 # Colours taken from the profile photo: navy and charcoal suit, white shirt, blue stand, warm grey hall.
-BG, SURFACE, LINE, INK, SOFT = "#090b13", "#161b2b", "#2b3246", "#f5f4f1", "#aeb1b8"
-ACCENT, STEEL, VIVID = "#4a94ff", "#a9a59d", "#0d69e6"
-CHIP, CHIPLINE = "#1e2539", "#39435e"
+# One look for each GitHub theme. HOT sits behind normal text, SHADE is the shadow under an open card.
+THEMES = {
+    "dark": dict(BG="#090b13", SURFACE="#161b2b", LINE="#2b3246", INK="#f5f4f1", SOFT="#aeb1b8", ACCENT="#4a94ff", STEEL="#a9a59d", VIVID="#0d69e6", CHIP="#1e2539", CHIPLINE="#39435e", HOT="#0d69e6", SHADE=.5),
+    "light": dict(BG="#e4edfb", SURFACE="#f6f9ff", LINE="#cfdbee", INK="#111a2e", SOFT="#48546a", ACCENT="#0a5fd1", STEEL="#7d8699", VIVID="#0d69e6", CHIP="#ffffff", CHIPLINE="#b4c6e2", HOT="#bcd4fa", SHADE=.13),
+}
 
+
+def use(theme):
+    globals().update(theme)
+
+
+use(THEMES["dark"])
 
 # The only text sizes of the page, in card units (shown at about 0.7 on GitHub).
-SMALL, BODY, TITLE, SECTION, NUMBER, NAME = 20, 23, 28, 40, 56, 80
+# TINY is only for what is inside an opened card, so it always stays below the card itself.
+TINY, SMALL, BODY, TITLE, SECTION, NUMBER, NAME = 18, 20, 23, 28, 40, 56, 80
 
 
 # ---------- data ----------
@@ -55,6 +64,12 @@ def public_graph(year):
     if len(days) < 365:
         raise SystemExit(f"Could not read the {year} graph. Nothing was changed.")
     return days
+
+
+def profile_views():
+    """The number of the public views counter (komarev.com) at this moment."""
+    with urllib.request.urlopen(urllib.request.Request(f"https://komarev.com/ghpvc/?username={USER}", headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as answer:
+        return int(re.findall(r">([\d,]+)</text>", answer.read().decode())[-1].replace(",", ""))
 
 
 def fetch():
@@ -84,7 +99,7 @@ def fetch():
         if running:
             months[day[:7]] = running
     return dict(commits=commits["total_count"], prs=me["pullRequests"]["totalCount"], total=sum(days.values()), longest=longest,
-                stars=sum(r["stargazerCount"] for r in me["repositories"]["nodes"]), months=list(months.items()), week=week, active=sum(1 for n in days.values() if n), today=today)
+                stars=sum(r["stargazerCount"] for r in me["repositories"]["nodes"]), months=list(months.items()), week=week, active=sum(1 for n in days.values() if n), views=profile_views(), today=today)
 
 
 # ---------- drawing helpers ----------
@@ -101,11 +116,12 @@ def wrap(text, size, width, bold=False):
     return lines + [cur]
 
 
-def text(x, y, s, size, fill=INK, weight=400, extra=""):
-    return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill}" {extra}>{escape(s)}</text>'
+def text(x, y, s, size, fill=None, weight=400, extra=""):
+    return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill or INK}" {extra}>{escape(s)}</text>'
 
 
-def para(x, y, s, size, width, fill=SOFT, lead=1.42):
+def para(x, y, s, size, width, fill=None, lead=1.42):
+    fill = fill or SOFT
     lines = wrap(s, size, width)
     return "".join(text(x, round(y + i * size * lead), l, size, fill) for i, l in enumerate(lines)), round(y + len(lines) * size * lead)
 
@@ -150,7 +166,7 @@ def field_shapes(rnd):
     heights = [1, 3, 5, 8, 12, 16, 19, 22, 19, 16, 12, 8, 5, 3, 1]
     ds = [((c - 7) * 33, 140 - k * 12) for c, h in enumerate(heights) for k in range(h)]
     curve = "M" + "L".join(f"{x} {128 - 264 * math.exp(-(x / 111) ** 2 / 2):.0f}" for x in range(-250, 251, 10))
-    ds_l = line("M-252 154H252", STEEL, 1.5) + line(curve, ACCENT, 2.5) + line(curve, "#fff", 5, 'class="g" pathLength="100" stroke-linecap="round"')
+    ds_l = line("M-252 154H252", STEEL, 1.5) + line(curve, ACCENT, 2.5) + line(curve, INK, 5, 'class="g" pathLength="100" stroke-linecap="round"')
     # machine learning: three groups and their borders
     ml = [(a + rnd.gauss(0, 36), c + rnd.gauss(0, 30)) for i in range(150) for a, c in [[(-165, 55), (20, -85), (170, 60)][i % 3]]]
     ml_l = line("M-85 -150C-70 -40 -60 40 -70 150M95 -150C110 -50 95 50 105 150", STEEL, 2, 'stroke-dasharray="5 8"')
@@ -161,7 +177,7 @@ def field_shapes(rnd):
     for c, (a, b) in enumerate(zip(layers, layers[1:])):
         for p in a:
             q = rnd.choice(b)
-            dl_l += line(f"M{p[0]:.0f} {p[1]:.0f}L{q[0]:.0f} {q[1]:.0f}", "#fff", 3.5, f'class="g" style="animation-delay:{c * .53 - 1.6:.2f}s" pathLength="100" stroke-linecap="round"')
+            dl_l += line(f"M{p[0]:.0f} {p[1]:.0f}L{q[0]:.0f} {q[1]:.0f}", INK, 3.5, f'class="g" style="animation-delay:{c * .53 - 1.6:.2f}s" pathLength="100" stroke-linecap="round"')
     dl_l += "".join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="20" fill="{SURFACE}"/><circle class="fire" style="animation-delay:{c * .4 - 1.6:.2f}s" cx="{x:.0f}" cy="{y:.0f}" r="15" fill="{ACCENT}"/>' for c, layer in enumerate(layers) for x, y in layer)
     # computer vision: an eye, scanned
     lid = [(x, s * 118 * (1 - (x / 235) ** 2)) for s in (-1, 1) for x in (-235 + 470 * (i + .5) / 42 for i in range(42))]
@@ -204,7 +220,7 @@ def field_shapes(rnd):
     for k, (tag, x, half) in enumerate([("who", -218, 24), ("action", -128, 40), ("what", 30, 88), ("when", 196, 34)]):
         w = 26 + len(tag) * 11
         nl_l += line(f"M{x - half} 88V94H{x + half}V88M{x} 94V108", ACCENT, 2, 'stroke-linejoin="round"')
-        nl_l += (f'<rect x="{x - w / 2}" y="108" width="{w}" height="34" rx="10" fill="{ACCENT}" opacity=".22"/><rect class="fire" style="animation-delay:{k * .4 - 1.6:.1f}s" x="{x - w / 2}" y="108" width="{w}" height="34" rx="10" fill="{VIVID}"/>'
+        nl_l += (f'<rect x="{x - w / 2}" y="108" width="{w}" height="34" rx="10" fill="{ACCENT}" opacity=".22"/><rect class="fire" style="animation-delay:{k * .4 - 1.6:.1f}s" x="{x - w / 2}" y="108" width="{w}" height="34" rx="10" fill="{HOT}"/>'
                  + text(x, 131, tag, SMALL, INK, 600, 'text-anchor="middle"'))
     # evaluation: a verdict, checked again and again
     ev = ring(100, 0, 0, 138) + along([(-62, 4), (-18, 50), (68, -48)], 50)
@@ -224,7 +240,7 @@ def field_shapes(rnd):
             hot = r == (1, 2, 1)[k]
             rag_l += line(f"M-222 {y - 24 + r * 16}H{-146 if r != 3 else -176}", ACCENT if hot else STEEL, 6 if hot else 3, 'stroke-linecap="round"' + ("" if hot else ' opacity=".55"'))
         d = f"M-122 {y - 24 + (1, 2, 1)[k] * 16}C-40 {y - 24 + (1, 2, 1)[k] * 16} -40 {(k - 1) * 26} 46 {(k - 1) * 26}"
-        rag_l += line(d, ACCENT, 2) + line(d, "#fff", 5, 'class="g" pathLength="100" stroke-linecap="round"')
+        rag_l += line(d, ACCENT, 2) + line(d, INK, 5, 'class="g" pathLength="100" stroke-linecap="round"')
     rag += along([(56, -78), (240, -78), (240, 70), (124, 70), (92, 104), (92, 70), (56, 70), (56, -78)], 61)[:-1]
     rag_l += f'<path d="M56 -78H240V70H124L92 104V70H56Z" fill="{ACCENT}" opacity=".14"/>'
     rag_l += "".join(line(f"M82 {y}H{x}", INK if y < 30 else ACCENT, 7, 'stroke-linecap="round"') for y, x in ((-42, 212), (-14, 190), (14, 206), (42, 150)))
@@ -235,7 +251,7 @@ def field_shapes(rnd):
     for x, y in sat:
         ag += ring(22, x, y, 27)
         d = f"M{x * .25:.0f} {(y - 6) * .4 + 6:.0f}L{x * .86:.0f} {(y - 6) * .77 + 6:.0f}"
-        ag_l += line(d, ACCENT, 2.4) + line(d, "#fff", 5, 'class="g" pathLength="100" stroke-linecap="round"')
+        ag_l += line(d, ACCENT, 2.4) + line(d, INK, 5, 'class="g" pathLength="100" stroke-linecap="round"')
     # MLOps: the endless loop
     op = []
     for i in range(150):
@@ -247,7 +263,7 @@ def field_shapes(rnd):
     return ([ag, rag, ft, ev, op, ga, nl, dl, ml, ds, cv], [ag_l, rag_l, ft_l, ev_l, op_l, ga_l, nl_l, dl_l, ml_l, ds_l, cv_l], {2: ft_top})
 
 
-def hero():
+def hero(views):
     rnd, n, step = random.Random(7), 150, 4.2
     shapes, lines, tops = field_shapes(rnd)
     assert all(len(s) == n for s in shapes), [len(s) for s in shapes]
@@ -308,8 +324,12 @@ def hero():
     defs = (f'<linearGradient id="spark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{ACCENT}" stop-opacity=".5"/><stop offset="1" stop-color="{VIVID}" stop-opacity=".12"/></linearGradient>'
             '<linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".04" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset=".94" stop-color="#fff" stop-opacity="0"/></linearGradient>'
             '<mask id="edges" maskUnits="userSpaceOnUse" x="0" y="480" width="1200" height="96"><rect y="480" width="1200" height="96" fill="url(#fade)"/></mask>')
-    who = text(52, 178, "Adam", NAME, INK, 700, 'letter-spacing="-2.5"') + text(52, 260, "Ben Hadj Tahar", NAME, INK, 700, 'letter-spacing="-2.5"')
-    who += text(56, 318, "AI and Data Science Engineer", TITLE, ACCENT, 600) + para(56, 366, "I build AI systems that run in production and create real impact for companies.", BODY, 500)[0]
+    who = text(52, 148, "Adam", NAME, INK, 700, 'letter-spacing="-2.5"') + text(52, 230, "Ben Hadj Tahar", NAME, INK, 700, 'letter-spacing="-2.5"')
+    who += text(56, 286, "AI and Data Science Engineer", TITLE, ACCENT, 600) + para(56, 332, "I build AI systems that run in production and create real impact for companies.", BODY, 500)[0]
+    count = f"{views:,}"
+    split = 104 + ImageFont.truetype("segoeuib.ttf", BODY).getlength(count) + 9
+    wide = split + ImageFont.truetype("segoeui.ttf", SMALL).getlength("profile views") - 32
+    who += f'<rect x="54" y="396" width="{wide:.0f}" height="46" rx="23" fill="{CHIP}" stroke="{CHIPLINE}" stroke-width="1.5"/>' + glyph("eye", 70, 407, 24, ACCENT) + text(104, 427, count, BODY, INK, 700) + text(round(split), 427, "profile views", SMALL, SOFT)
     label = "Adam Ben Hadj Tahar, AI and Data Science Engineer. I build AI systems that run in production and create real impact for companies. " + ", ".join(name for name, _ in FIELDS) + "."
     return panel(1200, 576, label, f'<g transform="translate(884 206)">{drawings}{dots}{above}</g>{who}{strip}', defs, css)
 
@@ -418,37 +438,37 @@ EXPERIENCE = [
 def experience(e):
     _, title, when, line, art, *_ = e
     drawing, css = art()
-    return panel(1150, 172, f"{title}. {when}. {line}", text(40, 58, title, TITLE, INK, 700, 'letter-spacing="-.4"') + text(40, 92, when, SMALL, ACCENT, 600) + text(40, 130, line, BODY, SOFT) + f'<g transform="translate(878 16)">{drawing}</g>', "", css)
+    return panel(1150, 160, f"{title}. {when}. {line}", text(40, 53, title, TITLE, INK, 700, 'letter-spacing="-.4"') + text(40, 86, when, SMALL, ACCENT, 600) + text(40, 123, line, BODY, SOFT) + f'<g transform="translate(928 24) scale(.8)">{drawing}</g>', "", css)
 
 
 def chip_rows(y, tools, methods, repo=None):
     left, right = 58, 1092
     # two labelled groups of chips, wrapped on as many rows as needed
-    font, chips, y, note = ImageFont.truetype("seguisb.ttf", SMALL), "", y, 216
+    font, chips, y, note = ImageFont.truetype("seguisb.ttf", TINY), "", y, 196
     for group, items in (("Tools", tools), ("Techniques", [(m, "") for m in methods])):
-        x = left + 128
-        chips += text(left + 2, y + 25, group, SMALL, ACCENT, 700)
+        x = left + 110
+        chips += text(left + 2, y + 23, group, TINY, ACCENT, 700)
         for name, key in items:
             cw = 24 + font.getlength(name) * 1.02 + (23 if key else 0)
             if x + cw > right:
-                x, y = left + 128, y + 46
-            chips += f'<rect x="{x:.0f}" y="{y}" width="{cw:.0f}" height="38" rx="19" fill="none" stroke="{CHIPLINE}" stroke-width="1.5"/>' + (icon(key, x + 12, y + 10, 18, INK) if key else "")
-            chips += text(round(x + 12 + (23 if key else 0)), y + 26, name, SMALL, INK, 600)
-            x += cw + 8
-        y += 50
-    if x + note > right:
+                x, y = left + 110, y + 42
+            chips += f'<rect x="{x:.0f}" y="{y}" width="{cw:.0f}" height="34" rx="17" fill="none" stroke="{CHIPLINE}" stroke-width="1.5"/>' + (icon(key, x + 12, y + 9, 16, INK) if key else "")
+            chips += text(round(x + 12 + (23 if key else 0)), y + 23, name, TINY, INK, 600)
+            x += cw + 6
         y += 46
+    if x + note > right:
+        y += 40
     if repo:
-        chips += (f'<rect x="{right - 196}" y="{y - 51}" width="196" height="40" rx="20" fill="{VIVID}"/>' + text(right - 108, y - 24, "See the code", SMALL, "#fff", 700, 'text-anchor="middle"')
+        chips += (f'<rect x="{right - 178}" y="{y - 47}" width="178" height="36" rx="18" fill="{VIVID}"/>' + text(right - 100, y - 23, "See the code", TINY, "#fff", 700, 'text-anchor="middle"')
                   + f'<path d="M{right - 36} {y - 23}L{right - 25} {y - 34}M{right - 34} {y - 35}H{right - 24}V{y - 25}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>')
     else:
-        chips += text(right, y - 23, "Full details in the CV", SMALL, SOFT, 400, 'text-anchor="end"')
+        chips += text(right, y - 23, "Full details in the CV", TINY, SOFT, 400, 'text-anchor="end"')
     h = round(y + 14)
     return chips, h
 
 
 def drawer(h, label, out, chips, css=""):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 {h}" role="img" aria-label="{escape(label)}"><defs><linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 {h}" role="img" aria-label="{escape(label)}"><defs><linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity="{SHADE}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>'
             f'<style>text{{font-family:{FONT}}}.drawer{{animation:drawer .55s cubic-bezier(.2,.8,.2,1) both}}@keyframes drawer{{from{{transform:translateY(-{h}px)}}}}.up{{animation:up .5s cubic-bezier(.2,.8,.2,1) both}}@keyframes up{{from{{opacity:0;transform:translateY(18px)}}}}'
             f'{css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>'
             f'<g class="drawer"><path d="M26.75 -2V{h - 22}A20 20 0 0 0 46.75 {h - 2}H1103.25A20 20 0 0 0 1123.25 {h - 22}V-2" fill="{SURFACE}" stroke="{LINE}" stroke-width="1.5"/>{out}<g class="up" style="animation-delay:.5s">{chips}</g></g>'
@@ -460,15 +480,15 @@ def experience_more(e):
     points, tools, methods = e[5:8]
     left, right, gap = 58, 1092, 18
     w = (right - left - gap * (len(points) - 1)) / len(points)
-    bodies = [wrap(body, SMALL, w - 48) for _, _, body in points]
-    tile = 96 + 28 * max(map(len, bodies))
+    bodies = [wrap(body, TINY, w - 44) for _, _, body in points]
+    tile = 76 + 25 * max(map(len, bodies))
     chips, h = chip_rows(30 + tile + 20, tools, methods)
     out = ""
     for i, ((glyph, title, _), body) in enumerate(zip(points, bodies)):
         x = left + i * (w + gap)
         out += (f'<g class="up" style="animation-delay:{.22 + i * .1:.2f}s"><rect x="{x:.0f}" y="30" width="{w:.0f}" height="{tile}" rx="16" fill="{CHIP}" stroke="{CHIPLINE}" stroke-width="1.5"/>'
-                f'<rect x="{x + 22:.0f}" y="50" width="42" height="42" rx="12" fill="{VIVID}"/><path transform="translate({x + 32:.0f} 60) scale(.92)" d="{GLYPHS[glyph]}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-                + text(round(x + 78), 79, title, BODY, INK, 700, 'letter-spacing="-.2"') + "".join(text(round(x + 24), 124 + k * 28, l, SMALL, SOFT) for k, l in enumerate(body)) + "</g>")
+                f'<rect x="{x + 22:.0f}" y="48" width="32" height="32" rx="9" fill="{VIVID}"/><path transform="translate({x + 29.6:.1f} 55.6) scale(.7)" d="{GLYPHS[glyph]}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+                + text(round(x + 66), 71, title, SMALL, INK, 700, 'letter-spacing="-.2"') + "".join(text(round(x + 22), 108 + k * 25, l, TINY, SOFT) for k, l in enumerate(body)) + "</g>")
     label = " ".join(f"{title}: {body}" for _, title, body in points) + " Tools: " + ", ".join(n for n, _ in tools) + ". Techniques: " + ", ".join(methods) + ". Full details in the CV."
     return drawer(h, label, out, chips)
 
@@ -508,8 +528,8 @@ def box(x, y, w, h, r=14, extra=""):
 
 def key(k, x, y, s=36, delay=None, cls="lit"):
     """An icon button; with a delay it lights up in turn."""
-    on = "" if delay is None else f'<rect class="{cls}" style="animation-delay:{delay:.2f}s" x="{x}" y="{y}" width="{s}" height="{s}" rx="{s * .3:.0f}" fill="{VIVID}"/>'
-    return box(x, y, s, s, round(s * .3)) + on + glyph(k, x + s * .2, y + s * .2, s * .6)
+    on = "" if delay is None else f'<rect class="{cls}" style="animation-delay:{delay:.2f}s" x="{x}" y="{y}" width="{s}" height="{s}" rx="{s * .3:.0f}" fill="{VIVID}"/>' + f'<g class="{cls}" style="animation-delay:{delay:.2f}s">{glyph(k, x + s * .2, y + s * .2, s * .6)}</g>'
+    return box(x, y, s, s, round(s * .3)) + glyph(k, x + s * .2, y + s * .2, s * .6, INK) + on
 
 
 def tick(x, y, r, delay, cross=False):
@@ -527,14 +547,16 @@ def ribs(x, y, k=1.0, extra=""):
 
 
 def target(x, y, delay=0.0):
-    return f'<g class="lit" style="animation-delay:{delay}s"><circle cx="{x}" cy="{y}" r="24" fill="{VIVID}" opacity=".45"/><circle cx="{x}" cy="{y}" r="13" fill="{ACCENT}" opacity=".8"/><path d="M{x - 28} {y - 14}V{y - 28}H{x - 14}M{x + 14} {y - 28}H{x + 28}V{y - 14}M{x + 28} {y + 14}V{y + 28}H{x + 14}M{x - 14} {y + 28}H{x - 28}V{y + 14}" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>'
+    return f'<g class="lit" style="animation-delay:{delay}s"><circle cx="{x}" cy="{y}" r="24" fill="{VIVID}" opacity=".45"/><circle cx="{x}" cy="{y}" r="13" fill="{ACCENT}" opacity=".8"/><path d="M{x - 28} {y - 14}V{y - 28}H{x - 14}M{x + 14} {y - 28}H{x + 28}V{y - 14}M{x + 28} {y + 14}V{y + 28}H{x + 14}M{x - 14} {y + 28}H{x - 28}V{y + 14}" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>'
 
 
 def face(x, y, r, mood, delay=None):
-    c = f'<circle cx="{x}" cy="{y}" r="{r}" fill="{CHIP}" stroke="{CHIPLINE}" stroke-width="1.5"/>'
+    d = f"M{x - r * .34} {y - r * .28}V{y - r * .1}M{x + r * .34} {y - r * .28}V{y - r * .1}M{x - r * .4} {y + r * .32}Q{x} {y + r * (.32 + mood * .4):.1f} {x + r * .4} {y + r * .32}"
+    look = f'<path d="{d}" fill="none" stroke="%s" stroke-width="{r * .13:.1f}" stroke-linecap="round"/>'
+    c = f'<circle cx="{x}" cy="{y}" r="{r}" fill="{CHIP}" stroke="{CHIPLINE}" stroke-width="1.5"/>' + look % INK
     if delay is not None:
-        c += f'<circle class="turn" style="animation-delay:{delay}s" cx="{x}" cy="{y}" r="{r}" fill="{VIVID}"/>'
-    return c + f'<path d="M{x - r * .34} {y - r * .28}V{y - r * .1}M{x + r * .34} {y - r * .28}V{y - r * .1}M{x - r * .4} {y + r * .32}Q{x} {y + r * (.32 + mood * .4):.1f} {x + r * .4} {y + r * .32}" fill="none" stroke="#fff" stroke-width="{r * .13:.1f}" stroke-linecap="round"/>'
+        c += f'<g class="turn" style="animation-delay:{delay}s"><circle cx="{x}" cy="{y}" r="{r}" fill="{VIVID}"/>{look % "#fff"}</g>'
+    return c
 
 
 def page(x, y, w, h, lines, delay=0.0, hot=()):
@@ -568,7 +590,7 @@ def curves(x, y, w, h, delay=0.0, mark=True):
         d = f"M{x} {y + 6}" + "".join(f"H{x + w * (k + 1) / 6:.0f}V{y + 6 + (h - 12) * drop * ((k + 1) / 6) ** .8:.0f}" for k in range(6))
         o += f'<path d="{d}" fill="none" stroke="{c}" stroke-width="3" opacity=".25"/><path class="wr" style="animation-delay:{delay + i * .25:.2f}s" d="{d}" pathLength="100" fill="none" stroke="{c}" stroke-width="3.2" stroke-linejoin="round"/>'
     if mark:
-        o += f'<g class="lit" style="animation-delay:{delay + 1.2:.1f}s"><path d="M{x + w / 2} {y}V{y + h}" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/><circle cx="{x + w / 2}" cy="{y + 6 + (h - 12) * .49:.0f}" r="7" fill="#fff"/></g>'
+        o += f'<g class="lit" style="animation-delay:{delay + 1.2:.1f}s"><path d="M{x + w / 2} {y}V{y + h}" stroke="{INK}" stroke-width="2" stroke-dasharray="4 5"/><circle cx="{x + w / 2}" cy="{y + 6 + (h - 12) * .49:.0f}" r="7" fill="{INK}"/></g>'
     return o
 
 
@@ -600,8 +622,11 @@ def layers(x, y, specs, seed=4):
 
 
 # --- stories on the cards, 620 x 150
+STORY = .81
+
+
 def told(names, art):
-    return art + "".join(text(x, 148, s, SMALL, SOFT, 600, 'text-anchor="middle"') for x, s in names)
+    return f'<g transform="scale({STORY})">{art}</g>' + "".join(text(round(x * STORY), 119, s, SMALL, SOFT, 600, 'text-anchor="middle"') for x, s in names)
 
 
 def story_factflow():
@@ -631,7 +656,7 @@ def story_churn():
     o += f'<path class="wr" style="animation-delay:1.2s" d="M290 12L334 56L312 100" pathLength="100" fill="none" stroke="{ACCENT}" stroke-width="5" stroke-linejoin="round"/>'
     o += "".join(f'<circle cx="{x}" cy="{y}" r="11" fill="{INK if i == 0 else CHIP}" stroke="{STEEL}" stroke-width="2"/>' for i, (x, y) in enumerate(pts))
     o += "".join(f'<circle class="lit" style="animation-delay:{1.5 + i * .4}s" cx="{x}" cy="{y}" r="11" fill="{ACCENT}"/>' for i, (x, y) in enumerate((pts[2], pts[5])))
-    return told([(62, "Customers"), (290, "Prediction model"), (528, "Who leaves, and when")], o + link("M382 60H444", 2.4) + curves(462, 8, 136, 102, 3))
+    return told([(62, "Customers"), (290, "Prediction model"), (528, "Who and when")], o + link("M382 60H444", 2.4) + curves(462, 8, 136, 102, 3))
 
 
 def story_emotion():
@@ -677,7 +702,7 @@ def s_reasons():
 
 
 def s_number(big, small):
-    return lambda: text(120, 66, big, NUMBER, INK, 800, 'text-anchor="middle" letter-spacing="-2"') + text(120, 98, small, SMALL, ACCENT, 600, 'text-anchor="middle"')
+    return lambda: text(120, 66, big, NUMBER, INK, 800, 'text-anchor="middle" letter-spacing="-2"') + text(120, 104, small, round(TINY / .72), ACCENT, 600, 'text-anchor="middle"')
 
 
 def s_formats():
@@ -738,7 +763,7 @@ def s_voices():
 
 
 def s_pdfs():
-    return page(26, 8, 60, 82, 3, 0, (1,)) + page(92, 16, 60, 82, 3, .3) + page(158, 8, 60, 82, 3, .6, (2,)) + f'<g class="sway"><circle cx="118" cy="62" r="25" fill="{ACCENT}" fill-opacity=".22" stroke="#fff" stroke-width="4"/><path d="M136 80L154 100" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>'
+    return page(26, 8, 60, 82, 3, 0, (1,)) + page(92, 16, 60, 82, 3, .3) + page(158, 8, 60, 82, 3, .6, (2,)) + f'<g class="sway"><circle cx="118" cy="62" r="25" fill="{ACCENT}" fill-opacity=".22" stroke="{INK}" stroke-width="4"/><path d="M136 80L154 100" stroke="{INK}" stroke-width="7" stroke-linecap="round"/></g>'
 
 
 def s_graph():
@@ -803,8 +828,8 @@ PROJECTS = [
 
 def project(p):
     name, kind, story = p[1:4]
-    return panel(1150, 180, f"{name}. {kind}. " + ", ".join(hook for _, hook, _ in p[4]) + ".",
-                 text(40, 84, name, TITLE, INK, 700, 'letter-spacing="-.4"') + text(40, 118, kind, SMALL, ACCENT, 600) + f'<g transform="translate(486 16)">{story()}</g>', "", MOTION)
+    return panel(1150, 156, f"{name}. {kind}. " + ", ".join(hook for _, hook, _ in p[4]) + ".",
+                 text(40, 73, name, TITLE, INK, 700, 'letter-spacing="-.4"') + text(40, 107, kind, SMALL, ACCENT, 600) + f'<g transform="translate(594 18)">{story()}</g>', "", MOTION)
 
 
 def project_more(p):
@@ -813,9 +838,9 @@ def project_more(p):
     w, out = (right - left - gap * 3) / 4, ""
     for i, (scene, hook, detail) in enumerate(scenes):
         x = left + i * (w + gap)
-        out += (f'<g class="up" style="animation-delay:{.2 + i * .1:.1f}s"><rect x="{x:.0f}" y="30" width="{w:.0f}" height="226" rx="18" fill="{BG}" stroke="{CHIPLINE}" stroke-width="1.5"/><g transform="translate({x + (w - 240) / 2 + 9:.1f} 48) scale(.925)">{scene()}</g>'
-                + text(round(x + w / 2), 206, hook, BODY, INK, 700, 'text-anchor="middle" letter-spacing="-.2"') + text(round(x + w / 2), 235, detail, SMALL, SOFT, 400, 'text-anchor="middle"') + "</g>")
-    chips, h = chip_rows(276, tools, methods, repo)
+        out += (f'<g class="up" style="animation-delay:{.2 + i * .1:.1f}s"><rect x="{x:.0f}" y="30" width="{w:.0f}" height="176" rx="16" fill="{BG}" stroke="{CHIPLINE}" stroke-width="1.5"/><g transform="translate({x + w / 2 - 120 * .72:.1f} 46) scale(.72)">{scene()}</g>'
+                + text(round(x + w / 2), 160, hook, SMALL, INK, 700, 'text-anchor="middle" letter-spacing="-.2"') + text(round(x + w / 2), 185, detail, TINY, SOFT, 400, 'text-anchor="middle"') + "</g>")
+    chips, h = chip_rows(226, tools, methods, repo)
     label = " ".join(f"{hook}, {detail}." for _, hook, detail in scenes) + " Tools: " + ", ".join(n for n, _ in tools) + ". Techniques: " + ", ".join(methods) + "."
     return drawer(h, label, out, chips, MOTION)
 
@@ -867,7 +892,7 @@ def f_ops():
     d = "M120 58C146 18 212 14 212 58S146 98 120 58S28 18 28 58S94 98 120 58Z"
     o = f'<path d="{d}" fill="none" stroke="{LINE}" stroke-width="16"/><path d="{d}" fill="none" stroke="{STEEL}" stroke-width="2" opacity=".6"/>'
     o += f'<circle r="11" fill="{ACCENT}"><animateMotion dur="5s" repeatCount="indefinite" path="{d}"/></circle>'
-    return o + glyph("code", 58, 44, 28) + glyph("cloud", 154, 44, 28)
+    return o + glyph("code", 58, 44, 28, INK) + glyph("cloud", 154, 44, 28, INK)
 
 
 def f_bricks():
@@ -922,23 +947,23 @@ def pills(items, left, right, y, size):
     return o, y + h
 
 
-SHOW_W, SHOW_H, EACH = 1200, 470, 4
+SHOW_W, SHOW_H, EACH, ROW = 1200, 412, 4, 36  # ROW: height of one line of the menu
 
 
 def show_parts():
     """The menu and one group per field, shared by the picture and the live page."""
-    menu, stages = f'<path d="M322 28V{SHOW_H - 28}" stroke="{LINE}" stroke-width="1.5"/><g class="bar"><rect x="22" y="26" width="282" height="38" rx="11" fill="{VIVID}"/></g>', []
+    menu, stages = f'<path d="M322 28V{SHOW_H - 28}" stroke="{LINE}" stroke-width="1.5"/><g class="bar"><rect x="22" y="26" width="282" height="34" rx="10" fill="{HOT}"/></g>', []
     for i, (title, glyph_name, items) in enumerate(SKILLS):
         scene, line = FIELD_SCENES[title]
-        menu += glyph(glyph_name, 36, 35 + i * 42, 20, INK) + text(68, 52 + i * 42, field_name(title), SMALL, INK, 600)
-        stages.append(f'<g transform="translate(886 40) scale(1.15)">{scene()}</g>' + text(362, 100, field_name(title), SECTION, INK, 700, 'letter-spacing="-.8"') + text(362, 140, line, BODY, ACCENT, 600) + pills(items, 362, 1172, 226, SMALL)[0])
+        menu += glyph(glyph_name, 36, 33 + i * ROW, 20, INK) + text(68, 50 + i * ROW, field_name(title), SMALL, INK, 600)
+        stages.append(f'<g transform="translate(944 36) scale(.95)">{scene()}</g>' + text(362, 88, field_name(title), SECTION, INK, 700, 'letter-spacing="-.8"') + text(362, 126, line, BODY, ACCENT, 600) + pills(items, 362, 1172, 196, SMALL)[0])
     return menu, stages
 
 
 def skills():
     """The show: every field in turn, by itself."""
     n, (menu, stages) = len(SKILLS), show_parts()
-    stops = "".join(f"{i * 100 / n:.2f}%,{(i + .9) * 100 / n:.2f}%{{transform:translateY({i * 42}px)}}" for i in range(n)) + "100%{transform:none}"
+    stops = "".join(f"{i * 100 / n:.2f}%,{(i + .9) * 100 / n:.2f}%{{transform:translateY({i * ROW}px)}}" for i in range(n)) + "100%{transform:none}"
     out = menu + "".join(f'<g class="show{" first" if not i else ""}" style="animation-delay:{i * EACH}s">{g}</g>' for i, g in enumerate(stages))
     out += text(SHOW_W - 30, SHOW_H - 26, "Click to explore", SMALL, SOFT, 600, 'text-anchor="end"')
     css = MOTION + (f".bar{{animation:bar {n * EACH}s cubic-bezier(.6,0,.2,1) infinite}}@keyframes bar{{{stops}}}.show{{opacity:0;animation:show {n * EACH}s ease infinite backwards}}.first{{opacity:1}}"
@@ -949,15 +974,17 @@ def skills():
 
 def skills_page():
     """The same show as a small web page: it plays by itself, and every field can be clicked."""
+    use({k: f"var(--{k})" for k in THEMES["dark"]})
+    dark, light = (";".join(f"--{k}:{v}" for k, v in THEMES[t].items()) for t in ("dark", "light"))
     menu, stages = show_parts()
     out = menu + "".join(f'<g class="stage">{g}</g>' for g in stages)
-    out += "".join(f'<rect class="hit" data-i="{i}" role="button" tabindex="0" aria-label="{escape(f[0])}" x="22" y="{26 + i * 42}" width="282" height="38" rx="11"/>' for i, f in enumerate(SKILLS))
+    out += "".join(f'<rect class="hit" data-i="{i}" role="button" tabindex="0" aria-label="{escape(f[0])}" x="22" y="{26 + i * ROW}" width="282" height="34" rx="10"/>' for i, f in enumerate(SKILLS))
     css = MOTION + (".bar{transition:transform .35s cubic-bezier(.6,0,.2,1)}.stage{opacity:0;visibility:hidden;transform:translateY(12px)}.stage.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .35s}"
-                    ".hit{fill:#fff;fill-opacity:0;cursor:pointer;outline:none}.hit:hover{fill-opacity:.07}.hit:focus-visible{stroke:#fff;stroke-width:2}")
+                    ".hit{fill:var(--INK);fill-opacity:0;cursor:pointer;outline:none}.hit:hover{fill-opacity:.07}.hit:focus-visible{stroke:var(--INK);stroke-width:2}")
     svg = panel(SHOW_W, SHOW_H, "Skills", out, "", css).replace('role="img"', 'role="group"')
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Adam Ben Hadj Tahar, skills</title>
-<style>body{{margin:0;min-height:100vh;display:grid;place-content:center;background:{BG};color:{INK};font-family:{FONT}}}main{{width:min(1200px,94vw)}}h1{{font-size:40px;margin:0 0 20px}}svg{{width:100%;display:block}}a{{display:inline-block;margin-top:20px;color:{ACCENT};text-decoration:none;font-weight:600}}a:hover{{text-decoration:underline}}</style></head>
+<style>:root{{color-scheme:dark light;{dark}}}@media (prefers-color-scheme:light){{:root{{{light}}}}}body{{margin:0;min-height:100vh;display:grid;place-content:center;background:{BG};color:{INK};font-family:{FONT}}}main{{width:min(1200px,94vw)}}h1{{font-size:40px;margin:0 0 20px}}svg{{width:100%;display:block}}a{{display:inline-block;margin-top:20px;color:{ACCENT};text-decoration:none;font-weight:600}}a:hover{{text-decoration:underline}}</style></head>
 <body><main><h1>Skills</h1>{svg}<a href="https://github.com/adambht">Back to my GitHub profile</a></main>
 <script>
 const stages = document.querySelectorAll(".stage"), hits = document.querySelectorAll(".hit"), bar = document.querySelector(".bar");
@@ -966,7 +993,7 @@ function show(i, wait) {{
   now = i;
   stages.forEach((s, k) => s.classList.toggle("on", k === i));
   hits.forEach((h, k) => h.setAttribute("aria-pressed", k === i));
-  bar.style.transform = `translateY(${{i * 42}}px)`;
+  bar.style.transform = `translateY(${{i * {ROW}}}px)`;
   clearTimeout(timer);
   timer = setTimeout(() => show((now + 1) % stages.length, {EACH * 1000}), wait);
 }}
@@ -988,15 +1015,15 @@ MORE = [
 
 def more_tools():
     names = [n for _, _, items in MORE for n in items]
-    out = f'<rect x="22" y="20" width="44" height="44" rx="12" fill="{VIVID}"/>' + glyph("tools", 32, 30, 24) + text(84, 52, "More tools I have used", TITLE, INK, 700, 'letter-spacing="-.4"')
+    out = f'<rect x="22" y="23" width="38" height="38" rx="11" fill="{VIVID}"/>' + glyph("tools", 31, 32, 20) + text(76, 52, "More tools I have used", TITLE, INK, 700, 'letter-spacing="-.4"')
     return panel(1150, 84, "More tools I have used", out + text(1122, 49, f"{len(names)} tools", SMALL, ACCENT, 600, 'text-anchor="end"'))
 
 
 def more_tools_open():
     out, y = "", 34
     for i, (title, glyph_name, items) in enumerate(MORE):
-        chips, end = pills([(n, "") for n in items], 282, 1092, y, SMALL)
-        out += f'<g class="up" style="animation-delay:{.15 + i * .12:.2f}s">' + glyph(glyph_name, 58, y + 8, 22, ACCENT) + text(92, y + 26, title, SMALL, INK, 700) + chips + "</g>"
+        chips, end = pills([(n, "") for n in items], 262, 1092, y, TINY)
+        out += f'<g class="up" style="animation-delay:{.15 + i * .12:.2f}s">' + glyph(glyph_name, 58, y + 7, 20, ACCENT) + text(88, y + 23, title, TINY, INK, 700) + chips + "</g>"
         y = end + 24
         if i < len(MORE) - 1:
             out += f'<path d="M58 {y - 6}H1092" stroke="{LINE}" stroke-width="1.5"/>'
@@ -1014,7 +1041,7 @@ WALL_CSS = MOTION + (".rl{animation:rl 12s cubic-bezier(.2,.8,.2,1) infinite}@ke
 STAR = "M12 2.500L14.900 8.600L21.500 9.500L16.700 14.100L17.900 20.700L12 17.500L6.100 20.700L7.300 14.100L2.500 9.500L9.100 8.600Z"
 
 
-def roll(x, y, n, size, fill=INK):
+def roll(x, y, n, size, fill=None):
     """A number whose digits roll into place."""
     font, o = ImageFont.truetype("segoeuib.ttf", size), ""
     dw, lh = font.getlength("0"), round(size * 1.2)
@@ -1093,7 +1120,7 @@ def podium(x, y, s=1.0):
     o = f'<g transform="translate({x} {y}) scale({s})">'
     for i, (px, h, n) in enumerate(((-90, 62, "2"), (-29, 86, "1"), (32, 42, "3"))):
         me = n == "2"
-        o += f'<g class="rise" style="animation-delay:{(.5, .25, 0)[i]}s"><rect x="{px}" y="{-h}" width="58" height="{h}" rx="7" fill="{VIVID if me else LINE}"/>' + text(px + 29, -h + 33, n, TITLE, INK if me else STEEL, 800, MID) + "</g>"
+        o += f'<g class="rise" style="animation-delay:{(.5, .25, 0)[i]}s"><rect x="{px}" y="{-h}" width="58" height="{h}" rx="7" fill="{VIVID if me else LINE}"/>' + text(px + 29, -h + 33, n, TITLE, "#fff" if me else SOFT, 800, MID) + "</g>"
     return o + f'<g class="pop" style="animation-delay:1.3s"><path transform="translate(-79 -106) scale(1.5)" d="{STAR}" fill="{INK}"/></g></g>'
 
 
@@ -1102,7 +1129,7 @@ def xtreme(x, y, s=1.0):
     for i, n in enumerate(("16", "17", "18")):
         cx = -74 + i * 74
         hexa = "".join(f"{'ML'[k > 0]}{cx + 32 * math.sin(k * math.pi / 3):.1f} {-32 * math.cos(k * math.pi / 3):.1f}" for k in range(6)) + "Z"
-        o += f'<path d="{hexa}" fill="{CHIP}" stroke="{STEEL}" stroke-width="2.5" stroke-linejoin="round"/><path class="lit" style="animation-delay:{i * .7:.1f}s" d="{hexa}" fill="{VIVID}" stroke="{ACCENT}" stroke-width="2.5" stroke-linejoin="round"/>' + text(cx, 8, n, BODY, INK, 700, MID)
+        o += f'<path d="{hexa}" fill="{CHIP}" stroke="{STEEL}" stroke-width="2.5" stroke-linejoin="round"/>' + text(cx, 8, n, BODY, INK, 700, MID) + f'<g class="lit" style="animation-delay:{i * .7:.1f}s"><path d="{hexa}" fill="{VIVID}" stroke="{ACCENT}" stroke-width="2.5" stroke-linejoin="round"/>{text(cx, 8, n, BODY, "#fff", 700, MID)}</g>'
     return o + "</g>"
 
 
@@ -1113,7 +1140,7 @@ def talk(x, y, w=104, gap=10):  # four greetings that light up in turn
     o = ""
     for i, hi in enumerate(GREETINGS):
         px, py = x + i % 2 * (w + gap), y + i // 2 * 64
-        o += f'<g class="hey" style="animation-delay:{i * 2}s"><path d="M{px + 14} {py}H{px + w - 14}Q{px + w} {py} {px + w} {py + 14}V{py + 28}Q{px + w} {py + 42} {px + w - 14} {py + 42}H{px + 34}L{px + 20} {py + 54}V{py + 42}H{px + 14}Q{px} {py + 42} {px} {py + 28}V{py + 14}Q{px} {py} {px + 14} {py}Z" fill="{VIVID if i % 3 == 0 else CHIP}" stroke="{ACCENT}" stroke-width="1.5"/>' + text(px + w / 2, py + 28, hi, SMALL, INK, 700, MID) + "</g>"
+        o += f'<g class="hey" style="animation-delay:{i * 2}s"><path d="M{px + 14} {py}H{px + w - 14}Q{px + w} {py} {px + w} {py + 14}V{py + 28}Q{px + w} {py + 42} {px + w - 14} {py + 42}H{px + 34}L{px + 20} {py + 54}V{py + 42}H{px + 14}Q{px} {py + 42} {px} {py + 28}V{py + 14}Q{px} {py} {px + 14} {py}Z" fill="{VIVID if i % 3 == 0 else CHIP}" stroke="{ACCENT}" stroke-width="1.5"/>' + text(px + w / 2, py + 28, hi, SMALL, "#fff" if i % 3 == 0 else INK, 700, MID) + "</g>"
     return o
 
 
@@ -1137,15 +1164,16 @@ def background():
 
 
 # ---------- section headers: space, an icon, a big title and a line to the edge ----------
+GLYPHS["eye"] = "M2 12C5 7 8.500 5 12 5S19 7 22 12C19 17 15.500 19 12 19S5 17 2 12ZM12 15A3 3 0 1 0 12 9A3 3 0 0 0 12 15"
 GLYPHS["work"] = "M3 8H21V20H3ZM8.500 8V5A1.500 1.500 0 0 1 10 3.500H14A1.500 1.500 0 0 1 15.500 5V8M3 13H21"
 GLYPHS["degree"] = "M12 4L23 9L12 14L1 9ZM6 11.500V16.500C8 19 16 19 18 16.500V11.500M23 9V15"
 SECTIONS = [("experience", "Professional experience", "work"), ("projects", "Projects", "flow"), ("skills", "Skills", "sliders"), ("activity", "GitHub activity", "chart"), ("education", "Education and more", "degree")]
 
 
-def section(title, glyph_name, ink):
+def section(title, glyph_name):
     end = 78 + ImageFont.truetype("segoeuib.ttf", SECTION).getlength(title) + 28
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 124" role="img" aria-label="{title}"><defs><linearGradient id="line"><stop stop-color="{VIVID}"/><stop offset="1" stop-color="{VIVID}" stop-opacity=".25"/></linearGradient></defs>'
-            f'<style>text{{font-family:{FONT}}}</style><rect y="56" width="56" height="56" rx="16" fill="{VIVID}"/>' + glyph(glyph_name, 13, 69, 30) + text(78, 98, title, SECTION, ink, 700, 'letter-spacing="-.8"')
+            f'<style>text{{font-family:{FONT}}}</style><rect y="56" width="56" height="56" rx="16" fill="{VIVID}"/>' + glyph(glyph_name, 13, 69, 30) + text(78, 98, title, SECTION, INK, 700, 'letter-spacing="-.8"')
             + f'<rect x="{end:.0f}" y="82" width="{1200 - end:.0f}" height="4" rx="2" fill="url(#line)"/></svg>')
 
 
@@ -1172,18 +1200,24 @@ def contact(i):
             + f'<text x="{x + 36:.1f}" y="44" font-family="{FONT}" font-size="{BODY}" font-weight="600" fill="{color}">{name}</text></svg>')
 
 
-if __name__ == "__main__":
-    data = fetch()
+def build(data):
     OUT.mkdir(parents=True, exist_ok=True)
-    files = {"hero": hero(), "skills": skills(), "more-tools": more_tools(), "more-tools-open": more_tools_open(), "activity": activity(data), "background": background()}
-    files["space"] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 1"/>'
-    files |= {f"exp-{e[0]}": experience(e) for e in EXPERIENCE} | {f"exp-{e[0]}-more": experience_more(e) for e in EXPERIENCE}
-    files |= {f"project-{p[0]}": project(p) for p in PROJECTS} | {f"project-{p[0]}-more": project_more(p) for p in PROJECTS} | {f"contact-{c[0].lower()}": contact(i) for i, c in enumerate(CONTACT)}
-    for part, title, glyph_name in SECTIONS:
-        files |= {f"section-{part}-dark": section(title, glyph_name, INK), f"section-{part}-light": section(title, glyph_name, "#1f2328")}
+    files = {"space": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 1"/>'}
+    for look, theme in THEMES.items():
+        use(theme)
+        cards = {"hero": hero(data["views"]), "skills": skills(), "more-tools": more_tools(), "more-tools-open": more_tools_open(), "activity": activity(data), "background": background()}
+        cards |= {f"exp-{e[0]}": experience(e) for e in EXPERIENCE} | {f"exp-{e[0]}-more": experience_more(e) for e in EXPERIENCE}
+        cards |= {f"project-{p[0]}": project(p) for p in PROJECTS} | {f"project-{p[0]}-more": project_more(p) for p in PROJECTS}
+        cards |= {f"contact-{c[0].lower()}": contact(i) for i, c in enumerate(CONTACT)} | {f"section-{part}": section(title, glyph_name) for part, title, glyph_name in SECTIONS}
+        files |= {f"{name}-{look}": svg for name, svg in cards.items()}
     for name, svg in files.items():
         (OUT / f"{name}.svg").write_text(svg, encoding="utf-8")
     live = OUT.parent.parent / "skills" / "index.html"  # served by GitHub Pages
     live.parent.mkdir(exist_ok=True)
     live.write_text(skills_page(), encoding="utf-8", newline="\n")
-    print({k: v for k, v in data.items() if k != "months"})
+
+
+if __name__ == "__main__":
+    numbers = fetch()
+    build(numbers)
+    print({k: v for k, v in numbers.items() if k != "months"})
