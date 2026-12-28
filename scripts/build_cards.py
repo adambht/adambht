@@ -139,7 +139,8 @@ FIELDS = [  # most worked on first
     ("Agents", "A supervisor directing specialists"),
     ("RAG", "Answers grounded in real documents"),
     ("Fine-tuning", "Adapting a model to its domain"),
-    ("Evaluation", "Measuring and explaining what a model does"),
+    ("Evaluation", "Measuring how well a model works"),
+    ("Explainable AI", "Showing why a model decides"),
     ("MLOps", "From training to production, in a loop"),
     ("Generative AI", "Creating text, audio, images and video"),
     ("NLP / NLU", "Understanding what people write and mean"),
@@ -226,6 +227,17 @@ def field_shapes(rnd):
     ev = ring(100, 0, 0, 138) + along([(-62, 4), (-18, 50), (68, -48)], 50)
     ev_l = f'<circle r="138" fill="{ACCENT}" opacity=".1"/>' + line("M0 -112A112 112 0 1 1 -.1 -112", STEEL, 1.5, 'stroke-dasharray="2 9"')
     ev_l += line("M0 -138A138 138 0 1 1 -.1 -138", ACCENT, 8, 'class="g2" pathLength="100" stroke-linecap="round"')
+    # explainable AI: a decision, and how much each reason pushed for it (blue) or against it (grey)
+    def box(x, y, w, h):
+        return [(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)]
+    xa = along(box(-128, -152, 256, 50), 45)[:-1]
+    xa_l = f'<rect x="-128" y="-152" width="256" height="50" fill="{ACCENT}" opacity=".2"/>' + text(0, -119, "Risky contract", BODY, INK, 700, 'text-anchor="middle"')
+    xa_l += line("M12 -86V144", STEEL, 2, 'stroke-dasharray="4 7"')
+    for k, (reason, w, n) in enumerate([("No end date", 214, 41), ("High penalty", 150, 30), ("Late payment", 92, 21), ("Known client", -58, 14)]):
+        y = -76 + k * 56
+        xa += along(box(12, y, w, 36), n + 1)[:-1]
+        xa_l += (f'<rect class="why" style="transform-origin:12px 0;animation-delay:{k * .22 - .3:.2f}s" x="{min(12, 12 + w)}" y="{y}" width="{abs(w)}" height="36" fill="{ACCENT if w > 0 else STEEL}" opacity=".5"/>'
+                 + text(-64, y + 25, reason, SMALL, INK if w > 0 else SOFT, 600, 'text-anchor="end"'))
     # fine-tuning: sliders being set to the right values
     ft = [((c - 2.5) * 86, -138 + k * 11.5) for c in range(6) for k in range(25)]
     ft_l, ft_top = "", ""
@@ -260,7 +272,7 @@ def field_shapes(rnd):
         op.append((k * math.cos(t), k * math.sin(t) * math.cos(t) * 1.45))
     d = "M" + "L".join(f"{x:.0f} {y:.0f}" for x, y in op) + "Z"
     op_l = line(d, ACCENT, 16, 'stroke-opacity=".16"') + line(d, ACCENT, 7, 'class="g2" pathLength="100" stroke-linecap="round"')
-    return ([ag, rag, ft, ev, op, ga, nl, dl, ml, ds, cv], [ag_l, rag_l, ft_l, ev_l, op_l, ga_l, nl_l, dl_l, ml_l, ds_l, cv_l], {2: ft_top})
+    return ([ag, rag, ft, ev, xa, op, ga, nl, dl, ml, ds, cv], [ag_l, rag_l, ft_l, ev_l, xa_l, op_l, ga_l, nl_l, dl_l, ml_l, ds_l, cv_l], {2: ft_top})
 
 
 def hero(views):
@@ -286,10 +298,11 @@ def hero(views):
            ".g2{stroke-dasharray:14 86;animation:g2 2.6s linear infinite}@keyframes g2{to{stroke-dashoffset:-100}}"
            ".scan{animation:scan 1.6s ease-in-out infinite alternate}@keyframes scan{from{transform:translateY(-120px)}to{transform:translateY(128px)}}"
            ".fire{animation:fire 1.6s ease-out infinite}@keyframes fire{0%,60%,100%{opacity:.12}15%{opacity:1}}"
+           ".why{animation:why 2.1s cubic-bezier(.3,0,.2,1) infinite alternate}@keyframes why{0%{transform:scaleX(0)}55%,100%{transform:none}}"
            ".set{animation:set 2.1s cubic-bezier(.5,0,.2,1) infinite alternate}@keyframes set{0%{transform:translate(var(--x),var(--a))}45%{transform:translate(var(--x),var(--b))}80%,100%{transform:translate(var(--x),var(--z))}}")
-    dots = ""
+    dots, grouped = "", [name for name, _ in FIELDS].index("Machine learning")
     for i in range(n):
-        gx = path[8][i][0]  # one colour per group in the machine learning shape
+        gx = path[grouped][i][0]  # one colour per group in the machine learning shape
         tone = 0 if gx < -75 else 1 if gx < 100 else 2
         keys = "".join(f"{p * part:.2f}%,{(p + .76) * part:.2f}%{{{move(*path[p][i])}}}" for p in range(f))
         css += f"@keyframes d{i}{{{keys}100%{{{move(*path[0][i])}}}}}"
