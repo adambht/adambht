@@ -28,6 +28,10 @@ ACCENT, STEEL, VIVID = "#4a94ff", "#a9a59d", "#0d69e6"
 CHIP, CHIPLINE = "#1e2539", "#39435e"
 
 
+# The only text sizes of the page, in card units (shown at about 0.7 on GitHub).
+SMALL, BODY, TITLE, SECTION, NUMBER, NAME = 20, 23, 28, 40, 56, 80
+
+
 # ---------- data ----------
 def gh(*args):
     out = subprocess.run(["gh", "api", *args], capture_output=True, text=True, encoding="utf-8")
@@ -191,7 +195,7 @@ def field_shapes(rnd):
         ga_l += f'<path d="{d}" fill="url(#spark)"/><path class="t" style="animation-delay:{w}s" d="{d}" fill="{ACCENT}" opacity=".55"/>'
     # NLP / NLU: links between the words above the sentence, their meaning below it
     spots = [("She", -218), ("signed", -128), ("the", -36), ("contract", 66), ("today", 196)]
-    nl, nl_l = [], "".join(text(x, 74, w, 27, INK, 600, 'text-anchor="middle"') for w, x in spots)
+    nl, nl_l = [], "".join(text(x, 74, w, TITLE, INK, 600, 'text-anchor="middle"') for w, x in spots)
     for x0, x1, h, n in [(-218, -140, 42, 18), (-112, 80, 102, 42), (-36, 56, 46, 24), (-126, 196, 184, 66)]:
         arc = [((x0 + x1) / 2 - math.cos(t) * (x1 - x0) / 2, 38 - math.sin(t) * h) for t in (k * math.pi / 60 for k in range(61))]
         nl += along(arc, n)
@@ -201,7 +205,7 @@ def field_shapes(rnd):
         w = 26 + len(tag) * 11
         nl_l += line(f"M{x - half} 88V94H{x + half}V88M{x} 94V108", ACCENT, 2, 'stroke-linejoin="round"')
         nl_l += (f'<rect x="{x - w / 2}" y="108" width="{w}" height="34" rx="10" fill="{ACCENT}" opacity=".22"/><rect class="fire" style="animation-delay:{k * .4 - 1.6:.1f}s" x="{x - w / 2}" y="108" width="{w}" height="34" rx="10" fill="{VIVID}"/>'
-                 + text(x, 131, tag, 20, INK, 600, 'text-anchor="middle"'))
+                 + text(x, 131, tag, SMALL, INK, 600, 'text-anchor="middle"'))
     # evaluation: a verdict, checked again and again
     ev = ring(100, 0, 0, 138) + along([(-62, 4), (-18, 50), (68, -48)], 50)
     ev_l = f'<circle r="138" fill="{ACCENT}" opacity=".1"/>' + line("M0 -112A112 112 0 1 1 -.1 -112", STEEL, 1.5, 'stroke-dasharray="2 9"')
@@ -276,7 +280,7 @@ def hero():
         dots += f'<circle class="d" style="{move(*path[STILL][i])};animation-name:d{i};animation-delay:{rnd.uniform(-.28, 0):.2f}s" r="{(5, 4.2, 4)[tone]}" fill="{(ACCENT, INK, STEEL)[tone]}"/>'
 
     # names roll past: the current one is first, the next ones follow, the rest fade out
-    size, gap = 22, 54
+    size, gap = BODY, 54
     font = ImageFont.truetype("segoeuib.ttf", 100)
     widths = [font.getlength(name) * size / 100 for name, _ in FIELDS]
     at = [56]
@@ -290,7 +294,7 @@ def hero():
         css += f"@keyframes l{p}{{0%,{a + .05:.2f}%{{opacity:0}}{a + part * .13:.2f}%,{a + part * .72:.2f}%{{opacity:1}}{a + part * .8:.2f}%,100%{{opacity:0}}}}"
         on = f"0%,{part * .78:.2f}%{{opacity:1}}" if p == 0 else f"0%,{a - part * .22:.2f}%{{opacity:0}}{a:.2f}%,{a + part * .78:.2f}%{{opacity:1}}"
         css += f"@keyframes s{p}{{{on}{min(a + part, 99.99):.2f}%,100%{{opacity:0}}}}"
-        title = text(0, 214, name, 30, INK, 700, 'text-anchor="middle"') + text(0, 246, meaning, 21, SOFT, 400, 'text-anchor="middle"')
+        title = text(0, 214, name, TITLE, INK, 700, 'text-anchor="middle"') + text(0, 246, meaning, SMALL, SOFT, 400, 'text-anchor="middle"')
         drawings += f'<g class="l" style="animation-name:l{p}{";opacity:1" if p == STILL else ""}">{lines[p]}{title}</g>'
         if p in tops:  # drawn over the points
             above += f'<g class="l" style="animation-name:l{p}">{tops[p]}</g>'
@@ -304,8 +308,8 @@ def hero():
     defs = (f'<linearGradient id="spark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{ACCENT}" stop-opacity=".5"/><stop offset="1" stop-color="{VIVID}" stop-opacity=".12"/></linearGradient>'
             '<linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".04" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset=".94" stop-color="#fff" stop-opacity="0"/></linearGradient>'
             '<mask id="edges" maskUnits="userSpaceOnUse" x="0" y="480" width="1200" height="96"><rect y="480" width="1200" height="96" fill="url(#fade)"/></mask>')
-    who = text(52, 178, "Adam", 80, INK, 700, 'letter-spacing="-2.5"') + text(52, 260, "Ben Hadj Tahar", 80, INK, 700, 'letter-spacing="-2.5"')
-    who += text(56, 318, "AI and Data Science Engineer", 31, ACCENT, 600) + para(56, 366, "I build AI systems that run in production and create real impact for companies.", 24, 500)[0]
+    who = text(52, 178, "Adam", NAME, INK, 700, 'letter-spacing="-2.5"') + text(52, 260, "Ben Hadj Tahar", NAME, INK, 700, 'letter-spacing="-2.5"')
+    who += text(56, 318, "AI and Data Science Engineer", TITLE, ACCENT, 600) + para(56, 366, "I build AI systems that run in production and create real impact for companies.", BODY, 500)[0]
     label = "Adam Ben Hadj Tahar, AI and Data Science Engineer. I build AI systems that run in production and create real impact for companies. " + ", ".join(name for name, _ in FIELDS) + "."
     return panel(1200, 576, label, f'<g transform="translate(884 206)">{drawings}{dots}{above}</g>{who}{strip}', defs, css)
 
@@ -414,31 +418,31 @@ EXPERIENCE = [
 def experience(e):
     _, title, when, line, art, *_ = e
     drawing, css = art()
-    return panel(1150, 172, f"{title}. {when}. {line}", text(40, 58, title, 28, INK, 700, 'letter-spacing="-.4"') + text(40, 92, when, 20, ACCENT, 600) + text(40, 130, line, 21.5, SOFT) + f'<g transform="translate(878 16)">{drawing}</g>', "", css)
+    return panel(1150, 172, f"{title}. {when}. {line}", text(40, 58, title, TITLE, INK, 700, 'letter-spacing="-.4"') + text(40, 92, when, SMALL, ACCENT, 600) + text(40, 130, line, BODY, SOFT) + f'<g transform="translate(878 16)">{drawing}</g>', "", css)
 
 
 def chip_rows(y, tools, methods, repo=None):
     left, right = 58, 1092
     # two labelled groups of chips, wrapped on as many rows as needed
-    font, chips, y, note = ImageFont.truetype("seguisb.ttf", 17), "", y, 190
+    font, chips, y, note = ImageFont.truetype("seguisb.ttf", SMALL), "", y, 216
     for group, items in (("Tools", tools), ("Techniques", [(m, "") for m in methods])):
-        x = left + 118
-        chips += text(left + 2, y + 23, group, 18, ACCENT, 700)
+        x = left + 128
+        chips += text(left + 2, y + 25, group, SMALL, ACCENT, 700)
         for name, key in items:
             cw = 24 + font.getlength(name) * 1.02 + (23 if key else 0)
             if x + cw > right:
-                x, y = left + 118, y + 42
-            chips += f'<rect x="{x:.0f}" y="{y}" width="{cw:.0f}" height="34" rx="17" fill="none" stroke="{CHIPLINE}" stroke-width="1.5"/>' + (icon(key, x + 12, y + 8, 18, INK) if key else "")
-            chips += text(round(x + 12 + (23 if key else 0)), y + 23, name, 17, INK, 600)
+                x, y = left + 128, y + 46
+            chips += f'<rect x="{x:.0f}" y="{y}" width="{cw:.0f}" height="38" rx="19" fill="none" stroke="{CHIPLINE}" stroke-width="1.5"/>' + (icon(key, x + 12, y + 10, 18, INK) if key else "")
+            chips += text(round(x + 12 + (23 if key else 0)), y + 26, name, SMALL, INK, 600)
             x += cw + 8
-        y += 46
+        y += 50
     if x + note > right:
-        y += 34
+        y += 46
     if repo:
-        chips += (f'<rect x="{right - 178}" y="{y - 48}" width="178" height="38" rx="19" fill="{VIVID}"/>' + text(right - 98, y - 23, "See the code", 18, "#fff", 700, 'text-anchor="middle"')
+        chips += (f'<rect x="{right - 196}" y="{y - 51}" width="196" height="40" rx="20" fill="{VIVID}"/>' + text(right - 108, y - 24, "See the code", SMALL, "#fff", 700, 'text-anchor="middle"')
                   + f'<path d="M{right - 36} {y - 23}L{right - 25} {y - 34}M{right - 34} {y - 35}H{right - 24}V{y - 25}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>')
     else:
-        chips += text(right, y - 23, "Full details in the CV", 18, SOFT, 400, 'text-anchor="end"')
+        chips += text(right, y - 23, "Full details in the CV", SMALL, SOFT, 400, 'text-anchor="end"')
     h = round(y + 14)
     return chips, h
 
@@ -456,7 +460,7 @@ def experience_more(e):
     points, tools, methods = e[5:8]
     left, right, gap = 58, 1092, 18
     w = (right - left - gap * (len(points) - 1)) / len(points)
-    bodies = [wrap(body, 20, w - 48) for _, _, body in points]
+    bodies = [wrap(body, SMALL, w - 48) for _, _, body in points]
     tile = 96 + 28 * max(map(len, bodies))
     chips, h = chip_rows(30 + tile + 20, tools, methods)
     out = ""
@@ -464,7 +468,7 @@ def experience_more(e):
         x = left + i * (w + gap)
         out += (f'<g class="up" style="animation-delay:{.22 + i * .1:.2f}s"><rect x="{x:.0f}" y="30" width="{w:.0f}" height="{tile}" rx="16" fill="{CHIP}" stroke="{CHIPLINE}" stroke-width="1.5"/>'
                 f'<rect x="{x + 22:.0f}" y="50" width="42" height="42" rx="12" fill="{VIVID}"/><path transform="translate({x + 32:.0f} 60) scale(.92)" d="{GLYPHS[glyph]}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-                + text(round(x + 78), 79, title, 23, INK, 700, 'letter-spacing="-.2"') + "".join(text(round(x + 24), 124 + k * 28, l, 20, SOFT) for k, l in enumerate(body)) + "</g>")
+                + text(round(x + 78), 79, title, BODY, INK, 700, 'letter-spacing="-.2"') + "".join(text(round(x + 24), 124 + k * 28, l, SMALL, SOFT) for k, l in enumerate(body)) + "</g>")
     label = " ".join(f"{title}: {body}" for _, title, body in points) + " Tools: " + ", ".join(n for n, _ in tools) + ". Techniques: " + ", ".join(methods) + ". Full details in the CV."
     return drawer(h, label, out, chips)
 
@@ -597,7 +601,7 @@ def layers(x, y, specs, seed=4):
 
 # --- stories on the cards, 620 x 150
 def told(names, art):
-    return art + "".join(text(x, 146, s, 16, SOFT, 600, 'text-anchor="middle"') for x, s in names)
+    return art + "".join(text(x, 148, s, SMALL, SOFT, 600, 'text-anchor="middle"') for x, s in names)
 
 
 def story_factflow():
@@ -616,7 +620,7 @@ def story_marketmind():
         o += key(k, x, y, 44, 1.5 + i * .25)
     o += link("M250 60H304", 1.1) + link("M414 60H462", 2.8) + box(472, 6, 128, 108, 16)
     o += f'<path d="M488 96H584" stroke="{STEEL}" stroke-width="2" stroke-linecap="round"/><path class="wr" style="animation-delay:3.1s" d="M490 86C512 84 516 66 530 68S552 44 580 24" pathLength="100" fill="none" stroke="{ACCENT}" stroke-width="5" stroke-linecap="round"/>'
-    return told([(62, "One idea"), (334, "Text, image, audio, video"), (536, "Success predicted")], o + tick(582, 24, 16, 4))
+    return told([(62, "One idea"), (334, "Four formats"), (536, "Success predicted")], o + tick(582, 24, 16, 4))
 
 
 def story_churn():
@@ -658,7 +662,7 @@ def s_journalists():
     o = "".join(face(38 + i * 55, 72, 24, .6 if i % 2 else .1, i * 1.5) for i in range(4))
     for i in range(4):
         x = 38 + i * 55
-        o += f'<g class="turn" style="animation-delay:{i * 1.5}s"><path d="M{x - 18} 6H{x + 18}V32H{x + 5}L{x} 41L{x - 5} 32H{x - 18}Z" fill="{INK}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>' + text(x, 27, "?", 23, SURFACE, 800, 'text-anchor="middle"') + "</g>"
+        o += f'<g class="turn" style="animation-delay:{i * 1.5}s"><path d="M{x - 18} 6H{x + 18}V32H{x + 5}L{x} 41L{x - 5} 32H{x - 18}Z" fill="{INK}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>' + text(x, 27, "?", BODY, SURFACE, 800, 'text-anchor="middle"') + "</g>"
     return o
 
 
@@ -673,7 +677,7 @@ def s_reasons():
 
 
 def s_number(big, small):
-    return lambda: text(120, 66, big, 60, INK, 800, 'text-anchor="middle" letter-spacing="-2"') + text(120, 98, small, 19, ACCENT, 600, 'text-anchor="middle"')
+    return lambda: text(120, 66, big, NUMBER, INK, 800, 'text-anchor="middle" letter-spacing="-2"') + text(120, 98, small, SMALL, ACCENT, 600, 'text-anchor="middle"')
 
 
 def s_formats():
@@ -774,7 +778,7 @@ def s_score():
 # name, title, kind and year, story, scenes (drawing, hook, detail), tools, techniques, repository
 PROJECTS = [
     ("factflow", "FactFlow", "AI press assistant, 2025", story_factflow,
-     [(s_fake, "Catches fake news", "with its own checking agent"), (s_journalists, "4 AI journalists", "ask, listen, then score"), (s_reasons, "Shows its reasons", "the words that mattered"), (s_number("784", "real interviews"), "Trained on real talk", "chosen from 463k dialogues")],
+     [(s_fake, "Catches fake news", "with a checking agent"), (s_journalists, "4 AI journalists", "ask, listen, then score"), (s_reasons, "Shows its reasons", "the words that mattered"), (s_number("784", "real interviews"), "Trained on real talk", "from 463k dialogues")],
      [("LangGraph", "langgraph"), ("LangChain", "langchain"), ("GPT-4o-mini", ""), ("Mistral-7B", "mistral"), ("BERT", ""), ("FAISS", "meta"), ("Flask", "flask"), ("W&B", "wandb")],
      ["Multi-agent system", "Tool calling", "QLoRA fine-tuning", "Explainable AI (SHAP)"], "https://github.com/adambht/Agentic-News-Bot"),
     ("marketmind", "MarketMind", "AI marketing platform, 2025", story_marketmind,
@@ -782,17 +786,17 @@ PROJECTS = [
      [("Python", "python"), ("LLMs", "")],
      ["Generative AI", "QLoRA fine-tuning", "NLP", "Computer vision", "Recommender systems", "Cloud deployment"], "https://github.com/adambht/MarketMind_deepThinkers"),
     ("churn", "Telecom churn", "Customer prediction, 2024", story_churn,
-     [(s_leavers, "Who will leave", "spotted one by one"), (s_when, "When they will leave", "with survival analysis"), (s_why, "Why they leave", "with explainable AI"), (s_race, "Models in a race", "5 types compared")],
+     [(s_leavers, "Who will leave", "spotted one by one"), (s_when, "When they leave", "with survival analysis"), (s_why, "Why they leave", "with explainable AI"), (s_race, "Models in a race", "5 types compared")],
      [("Python", "python"), ("scikit-learn", "scikit"), ("XGBoost", ""), ("SMOTE", "")],
      ["Survival analysis", "Explainable AI", "PCA", "Class balancing", "Cross-validation"], None),
     ("emotion", "Speech emotion", "Voice and diffusion, 2025", story_emotion,
-     [(s_feelings, "Hears feelings", "not only words"), (s_noise, "Noise becomes voice", "step by step"), (s_paper, "From paper to code", "2024 research, reproduced"), (s_voices, "2 voice libraries", "EmoDB and RAVDESS")],
+     [(s_feelings, "Hears feelings", "not only words"), (s_noise, "Noise becomes voice", "step by step"), (s_paper, "From paper to code", "2024 research, rebuilt"), (s_voices, "2 voice libraries", "EmoDB and RAVDESS")],
      [("PyTorch", "pytorch"), ("EmoDB", ""), ("RAVDESS", "")], ["Diffusion models", "Variational autoencoders", "Speech processing"], None),
     ("medical", "Sports medicine chatbot", "Medical assistant, 2025", story_medical,
      [(s_pdfs, "Reads the experts", "sports medicine PDFs"), (s_graph, "Connects the facts", "in a knowledge graph"), (s_answer, "Shows, not just tells", "answers with images"), (s_modes, "2 ways to answer", "text only, or with pictures")],
      [("LangChain", "langchain")], ["RAG", "Graph-RAG", "Multimodal answers", "PDF parsing", "Image extraction"], None),
     ("xray", "Chest X-ray detection", "Medical imaging, 2024", story_xray,
-     [(s_pneumonia, "Spots pneumonia", "and other signs"), (s_more, "1 image, many lessons", "with data augmentation"), (s_transfer, "Starts experienced", "with transfer learning"), (s_score, "Measured, not guessed", "with a full evaluation")],
+     [(s_pneumonia, "Spots pneumonia", "and other signs"), (s_more, "1 image, many views", "with data augmentation"), (s_transfer, "Starts experienced", "with transfer learning"), (s_score, "Measured results", "with a full evaluation")],
      [("TensorFlow", "tensorflow"), ("Keras", "keras")], ["CNN", "Transfer learning", "Data augmentation", "Image processing"], None),
 ]
 
@@ -800,7 +804,7 @@ PROJECTS = [
 def project(p):
     name, kind, story = p[1:4]
     return panel(1150, 180, f"{name}. {kind}. " + ", ".join(hook for _, hook, _ in p[4]) + ".",
-                 text(40, 84, name, 28, INK, 700, 'letter-spacing="-.4"') + text(40, 118, kind, 20, ACCENT, 600) + f'<g transform="translate(486 16)">{story()}</g>', "", MOTION)
+                 text(40, 84, name, TITLE, INK, 700, 'letter-spacing="-.4"') + text(40, 118, kind, SMALL, ACCENT, 600) + f'<g transform="translate(486 16)">{story()}</g>', "", MOTION)
 
 
 def project_more(p):
@@ -810,7 +814,7 @@ def project_more(p):
     for i, (scene, hook, detail) in enumerate(scenes):
         x = left + i * (w + gap)
         out += (f'<g class="up" style="animation-delay:{.2 + i * .1:.1f}s"><rect x="{x:.0f}" y="30" width="{w:.0f}" height="226" rx="18" fill="{BG}" stroke="{CHIPLINE}" stroke-width="1.5"/><g transform="translate({x + (w - 240) / 2 + 9:.1f} 48) scale(.925)">{scene()}</g>'
-                + text(round(x + w / 2), 206, hook, 21, INK, 700, 'text-anchor="middle" letter-spacing="-.2"') + text(round(x + w / 2), 233, detail, 17, SOFT, 400, 'text-anchor="middle"') + "</g>")
+                + text(round(x + w / 2), 206, hook, BODY, INK, 700, 'text-anchor="middle" letter-spacing="-.2"') + text(round(x + w / 2), 235, detail, SMALL, SOFT, 400, 'text-anchor="middle"') + "</g>")
     chips, h = chip_rows(276, tools, methods, repo)
     label = " ".join(f"{hook}, {detail}." for _, hook, detail in scenes) + " Tools: " + ", ".join(n for n, _ in tools) + ". Techniques: " + ", ".join(methods) + "."
     return drawer(h, label, out, chips, MOTION)
@@ -926,8 +930,8 @@ def show_parts():
     menu, stages = f'<path d="M322 28V{SHOW_H - 28}" stroke="{LINE}" stroke-width="1.5"/><g class="bar"><rect x="22" y="26" width="282" height="38" rx="11" fill="{VIVID}"/></g>', []
     for i, (title, glyph_name, items) in enumerate(SKILLS):
         scene, line = FIELD_SCENES[title]
-        menu += glyph(glyph_name, 36, 35 + i * 42, 20, INK) + text(68, 52 + i * 42, field_name(title), 19, INK, 600)
-        stages.append(f'<g transform="translate(886 40) scale(1.15)">{scene()}</g>' + text(362, 100, field_name(title), 40, INK, 700, 'letter-spacing="-.8"') + text(362, 140, line, 23, ACCENT, 600) + pills(items, 362, 1172, 226, 21)[0])
+        menu += glyph(glyph_name, 36, 35 + i * 42, 20, INK) + text(68, 52 + i * 42, field_name(title), SMALL, INK, 600)
+        stages.append(f'<g transform="translate(886 40) scale(1.15)">{scene()}</g>' + text(362, 100, field_name(title), SECTION, INK, 700, 'letter-spacing="-.8"') + text(362, 140, line, BODY, ACCENT, 600) + pills(items, 362, 1172, 226, SMALL)[0])
     return menu, stages
 
 
@@ -936,7 +940,7 @@ def skills():
     n, (menu, stages) = len(SKILLS), show_parts()
     stops = "".join(f"{i * 100 / n:.2f}%,{(i + .9) * 100 / n:.2f}%{{transform:translateY({i * 42}px)}}" for i in range(n)) + "100%{transform:none}"
     out = menu + "".join(f'<g class="show{" first" if not i else ""}" style="animation-delay:{i * EACH}s">{g}</g>' for i, g in enumerate(stages))
-    out += text(SHOW_W - 30, SHOW_H - 26, "Click to explore", 17, SOFT, 600, 'text-anchor="end"')
+    out += text(SHOW_W - 30, SHOW_H - 26, "Click to explore", SMALL, SOFT, 600, 'text-anchor="end"')
     css = MOTION + (f".bar{{animation:bar {n * EACH}s cubic-bezier(.6,0,.2,1) infinite}}@keyframes bar{{{stops}}}.show{{opacity:0;animation:show {n * EACH}s ease infinite backwards}}.first{{opacity:1}}"
                     f"@keyframes show{{0%{{opacity:0;transform:translateY(12px)}}1%,{94 / n:.2f}%{{opacity:1;transform:none}}{100 / n:.2f}%,100%{{opacity:0;transform:none}}}}")
     label = "Skills. " + " ".join(f"{title}: " + ", ".join(a for a, _ in items) + "." for title, _, items in SKILLS)
@@ -953,7 +957,7 @@ def skills_page():
     svg = panel(SHOW_W, SHOW_H, "Skills", out, "", css).replace('role="img"', 'role="group"')
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Adam Ben Hadj Tahar, skills</title>
-<style>body{{margin:0;min-height:100vh;display:grid;place-content:center;background:{BG};color:{INK};font-family:{FONT}}}main{{width:min(1200px,94vw)}}h1{{font-size:28px;margin:0 0 20px}}svg{{width:100%;display:block}}a{{display:inline-block;margin-top:20px;color:{ACCENT};text-decoration:none;font-weight:600}}a:hover{{text-decoration:underline}}</style></head>
+<style>body{{margin:0;min-height:100vh;display:grid;place-content:center;background:{BG};color:{INK};font-family:{FONT}}}main{{width:min(1200px,94vw)}}h1{{font-size:40px;margin:0 0 20px}}svg{{width:100%;display:block}}a{{display:inline-block;margin-top:20px;color:{ACCENT};text-decoration:none;font-weight:600}}a:hover{{text-decoration:underline}}</style></head>
 <body><main><h1>Skills</h1>{svg}<a href="https://github.com/adambht">Back to my GitHub profile</a></main>
 <script>
 const stages = document.querySelectorAll(".stage"), hits = document.querySelectorAll(".hit"), bar = document.querySelector(".bar");
@@ -984,15 +988,15 @@ MORE = [
 
 def more_tools():
     names = [n for _, _, items in MORE for n in items]
-    out = f'<rect x="22" y="17" width="40" height="40" rx="12" fill="{VIVID}"/>' + glyph("tools", 31, 26, 22) + text(78, 45, "More tools I have used", 23, INK, 700, 'letter-spacing="-.3"')
-    return panel(1150, 74, "More tools I have used", out + text(1122, 44, f"{len(names)} tools", 19, ACCENT, 600, 'text-anchor="end"'))
+    out = f'<rect x="22" y="20" width="44" height="44" rx="12" fill="{VIVID}"/>' + glyph("tools", 32, 30, 24) + text(84, 52, "More tools I have used", TITLE, INK, 700, 'letter-spacing="-.4"')
+    return panel(1150, 84, "More tools I have used", out + text(1122, 49, f"{len(names)} tools", SMALL, ACCENT, 600, 'text-anchor="end"'))
 
 
 def more_tools_open():
     out, y = "", 34
     for i, (title, glyph_name, items) in enumerate(MORE):
-        chips, end = pills([(n, "") for n in items], 282, 1092, y, 18)
-        out += f'<g class="up" style="animation-delay:{.15 + i * .12:.2f}s">' + glyph(glyph_name, 58, y + 6, 22, ACCENT) + text(92, y + 24, title, 20, INK, 700) + chips + "</g>"
+        chips, end = pills([(n, "") for n in items], 282, 1092, y, SMALL)
+        out += f'<g class="up" style="animation-delay:{.15 + i * .12:.2f}s">' + glyph(glyph_name, 58, y + 8, 22, ACCENT) + text(92, y + 26, title, SMALL, INK, 700) + chips + "</g>"
         y = end + 24
         if i < len(MORE) - 1:
             out += f'<path d="M58 {y - 6}H1092" stroke="{LINE}" stroke-width="1.5"/>'
@@ -1034,17 +1038,17 @@ def activity(s):
     total, values = s["total"], [0] + [v for _, v in s["months"]]
     pts = [(30 + 520 * i / (len(values) - 1), 248 - v / total * 128) for i, v in enumerate(values)]
     d = "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
-    body = roll(28, 74, total, 56) + text(184, 72, "contributions", 23, SOFT, 600) + text(562, 46, f'Updated {s["today"].day} {s["today"]:%b %Y}', 16, SOFT, 400, 'text-anchor="end"') + text(562, 70, "public and private", 16, SOFT, 400, 'text-anchor="end"')
+    body = roll(28, 74, total, NUMBER) + text(184, 72, "contributions", BODY, SOFT, 600) + text(562, 46, f'Updated {s["today"].day} {s["today"]:%b %Y}', SMALL, SOFT, 400, 'text-anchor="end"') + text(562, 70, "public and private", SMALL, SOFT, 400, 'text-anchor="end"')
     body += f'<path class="area" d="{d}V248H30Z" fill="url(#up)"/><path class="draw" d="{d}" pathLength="1000" fill="none" stroke="{ACCENT}" stroke-width="4" stroke-linejoin="round"/><circle class="o" cx="{pts[-1][0]:.0f}" cy="{pts[-1][1]:.0f}" r="7" fill="{INK}"/>'
     for i, (month, _) in enumerate(s["months"]):
         if i == 0 or month.endswith("-01"):
-            body += text(round(pts[i][0]), 274, month[:4], 17, SOFT)
+            body += text(round(pts[i][0]), 274, month[:4], SMALL, SOFT)
     out = tile(0, 0, 590, 296, body)
 
     # longest streak: one dot per day
     n = s["longest"]
     body = "".join(f'<circle class="pop" style="animation-delay:{i * 2.2 / n:.2f}s" cx="{145 + 88 * math.sin(i / n * math.tau):.1f}" cy="{122 - 88 * math.cos(i / n * math.tau):.1f}" r="{min(4.6, 200 / n):.1f}" fill="{ACCENT if i % 7 else INK}"/>' for i in range(n))
-    body += text(145, 142, str(n), 60, INK, 700, 'text-anchor="middle" letter-spacing="-2"') + text(145, 252, "days in a row", 22, INK, 600, 'text-anchor="middle"') + text(145, 277, "longest streak", 17, SOFT, 400, 'text-anchor="middle"')
+    body += text(145, 142, str(n), NUMBER, INK, 700, 'text-anchor="middle" letter-spacing="-2"') + text(145, 252, "days in a row", BODY, INK, 600, 'text-anchor="middle"') + text(145, 277, "longest streak", SMALL, SOFT, 400, 'text-anchor="middle"')
     out += tile(604, 0, 291, 296, body)
 
     # contributions by day of the week
@@ -1052,9 +1056,9 @@ def activity(s):
     best = week.index(max(week))
     for i, v in enumerate(week):
         h, x = v / week[best] * 160, 28 + i * 34.5
-        body += f'<rect class="rise" style="animation-delay:{i * .1:.1f}s" x="{x:.1f}" y="{188 - h:.0f}" width="25" height="{h:.0f}" rx="7" fill="{ACCENT if i == best else STEEL}" fill-opacity="{1 if i == best else .55}"/>' + text(round(x + 12.5), 211, "MTWTFSS"[i], 16, INK if i == best else SOFT, 600, 'text-anchor="middle"')
+        body += f'<rect class="rise" style="animation-delay:{i * .1:.1f}s" x="{x:.1f}" y="{188 - h:.0f}" width="25" height="{h:.0f}" rx="7" fill="{ACCENT if i == best else STEEL}" fill-opacity="{1 if i == best else .55}"/>' + text(round(x + 12.5), 211, "MTWTFSS"[i], SMALL, INK if i == best else SOFT, 600, 'text-anchor="middle"')
     day = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")[best]
-    body += text(145, 252, day, 22, INK, 600, 'text-anchor="middle"') + text(145, 277, "my busiest day", 17, SOFT, 400, 'text-anchor="middle"')
+    body += text(145, 252, day, BODY, INK, 600, 'text-anchor="middle"') + text(145, 277, "my busiest day", SMALL, SOFT, 400, 'text-anchor="middle"')
     out += tile(909, 0, 291, 296, body)
 
     # four small tiles
@@ -1067,7 +1071,7 @@ def activity(s):
     stars = "".join(f'<g transform="translate({i % 10 * 24.4:.1f} {i // 10 * 32})"><path class="pop" style="animation-delay:{i * .09:.2f}s" d="{STAR}" fill="{INK if i % 3 else ACCENT}"/></g>' for i in range(min(s["stars"], 20)))
     small = [(s["commits"], "commits, last 12 months", commits), (s["prs"], "pull requests", pulls), (s["active"], "active days", squares), (s["stars"], "stars", stars)]
     for i, (n, label, art) in enumerate(small):
-        out += tile(round(i * 303.5, 1), 310, 289.5, 210, f'<g transform="translate(24 24)">{art}</g>' + roll(24, 158, n, 46) + text(24, 188, label, 19, SOFT))
+        out += tile(round(i * 303.5, 1), 310, 289.5, 210, f'<g transform="translate(24 24)">{art}</g>' + roll(24, 150, n, SECTION) + text(24, 184, label, SMALL, SOFT))
 
     about = f'GitHub activity, public and private. {total:,} contributions, {s["longest"]} days longest streak, busiest day {day}, ' + ", ".join(f"{n:,} {label}" for n, label, _ in small) + "."
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-label="{escape(about)}"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{SURFACE}"/><stop offset="1" stop-color="{BG}"/></linearGradient>'
@@ -1089,7 +1093,7 @@ def podium(x, y, s=1.0):
     o = f'<g transform="translate({x} {y}) scale({s})">'
     for i, (px, h, n) in enumerate(((-90, 62, "2"), (-29, 86, "1"), (32, 42, "3"))):
         me = n == "2"
-        o += f'<g class="rise" style="animation-delay:{(.5, .25, 0)[i]}s"><rect x="{px}" y="{-h}" width="58" height="{h}" rx="7" fill="{VIVID if me else LINE}"/>' + text(px + 29, -h + 33, n, 28, INK if me else STEEL, 800, MID) + "</g>"
+        o += f'<g class="rise" style="animation-delay:{(.5, .25, 0)[i]}s"><rect x="{px}" y="{-h}" width="58" height="{h}" rx="7" fill="{VIVID if me else LINE}"/>' + text(px + 29, -h + 33, n, TITLE, INK if me else STEEL, 800, MID) + "</g>"
     return o + f'<g class="pop" style="animation-delay:1.3s"><path transform="translate(-79 -106) scale(1.5)" d="{STAR}" fill="{INK}"/></g></g>'
 
 
@@ -1098,7 +1102,7 @@ def xtreme(x, y, s=1.0):
     for i, n in enumerate(("16", "17", "18")):
         cx = -74 + i * 74
         hexa = "".join(f"{'ML'[k > 0]}{cx + 32 * math.sin(k * math.pi / 3):.1f} {-32 * math.cos(k * math.pi / 3):.1f}" for k in range(6)) + "Z"
-        o += f'<path d="{hexa}" fill="{CHIP}" stroke="{STEEL}" stroke-width="2.5" stroke-linejoin="round"/><path class="lit" style="animation-delay:{i * .7:.1f}s" d="{hexa}" fill="{VIVID}" stroke="{ACCENT}" stroke-width="2.5" stroke-linejoin="round"/>' + text(cx, 9, n, 25, INK, 700, MID)
+        o += f'<path d="{hexa}" fill="{CHIP}" stroke="{STEEL}" stroke-width="2.5" stroke-linejoin="round"/><path class="lit" style="animation-delay:{i * .7:.1f}s" d="{hexa}" fill="{VIVID}" stroke="{ACCENT}" stroke-width="2.5" stroke-linejoin="round"/>' + text(cx, 8, n, BODY, INK, 700, MID)
     return o + "</g>"
 
 
@@ -1109,7 +1113,7 @@ def talk(x, y, w=104, gap=10):  # four greetings that light up in turn
     o = ""
     for i, hi in enumerate(GREETINGS):
         px, py = x + i % 2 * (w + gap), y + i // 2 * 64
-        o += f'<g class="hey" style="animation-delay:{i * 2}s"><path d="M{px + 14} {py}H{px + w - 14}Q{px + w} {py} {px + w} {py + 14}V{py + 28}Q{px + w} {py + 42} {px + w - 14} {py + 42}H{px + 34}L{px + 20} {py + 54}V{py + 42}H{px + 14}Q{px} {py + 42} {px} {py + 28}V{py + 14}Q{px} {py} {px + 14} {py}Z" fill="{VIVID if i % 3 == 0 else CHIP}" stroke="{ACCENT}" stroke-width="1.5"/>' + text(px + w / 2, py + 28, hi, 20, INK, 700, MID) + "</g>"
+        o += f'<g class="hey" style="animation-delay:{i * 2}s"><path d="M{px + 14} {py}H{px + w - 14}Q{px + w} {py} {px + w} {py + 14}V{py + 28}Q{px + w} {py + 42} {px + w - 14} {py + 42}H{px + 34}L{px + 20} {py + 54}V{py + 42}H{px + 14}Q{px} {py + 42} {px} {py + 28}V{py + 14}Q{px} {py} {px + 14} {py}Z" fill="{VIVID if i % 3 == 0 else CHIP}" stroke="{ACCENT}" stroke-width="1.5"/>' + text(px + w / 2, py + 28, hi, SMALL, INK, 700, MID) + "</g>"
     return o
 
 
@@ -1125,11 +1129,24 @@ def background():
         css += f".b{i}{{transform-origin:{x}px 0;animation:swing {4.6 + i * .5}s ease-in-out -{i * 1.3}s infinite alternate}}"
         out += (f'<g class="b{i}"><path d="M{x - 34} 0L{x} 84L{x + 34} 0" fill="none" stroke="{VIVID}" stroke-width="13" stroke-linejoin="round"/><rect x="{x - 9}" y="74" width="18" height="30" rx="5" fill="{STEEL}"/>'
                 f'<rect x="{x - 133}" y="96" width="266" height="318" rx="20" fill="url(#bg)" stroke="{CHIPLINE}" stroke-width="2"/><rect x="{x - 26}" y="108" width="52" height="9" rx="4.5" fill="{BG}" stroke="{CHIPLINE}"/>'
-                f'<path d="M{x - 132} 132H{x + 132}V166H{x - 132}Z" fill="{VIVID}"/>' + text(x, 156, role, 18, "#fff", 700, MID + ' letter-spacing="3"') + f'<g transform="translate({x} 184)">{art}</g>'
-                + text(x, 342, title, 23, INK, 700, MID + ' letter-spacing="-.3"') + text(x, 369, line1, 17, SOFT, 400, MID) + text(x, 392, line2, 17, SOFT, 400, MID) + "</g>")
+                f'<path d="M{x - 132} 132H{x + 132}V166H{x - 132}Z" fill="{VIVID}"/>' + text(x, 156, role, SMALL, "#fff", 700, MID + ' letter-spacing="2.5"') + f'<g transform="translate({x} 184)">{art}</g>'
+                + text(x, 340, title, BODY, INK, 700, MID + ' letter-spacing="-.3"') + text(x, 369, line1, SMALL, SOFT, 400, MID) + text(x, 395, line2, SMALL, SOFT, 400, MID) + "</g>")
     label = "Education and more. " + " ".join(f"{t}: {l1}, {l2}." for _, t, l1, l2, _ in data)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" role="img" aria-label="{escape(label)}"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{SURFACE}"/><stop offset="1" stop-color="{BG}"/></linearGradient></defs>'
             f'<style>text{{font-family:{FONT}}}{css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}.hey{{opacity:1}}}}</style>{out}</svg>')
+
+
+# ---------- section headers: space, an icon, a big title and a line to the edge ----------
+GLYPHS["work"] = "M3 8H21V20H3ZM8.500 8V5A1.500 1.500 0 0 1 10 3.500H14A1.500 1.500 0 0 1 15.500 5V8M3 13H21"
+GLYPHS["degree"] = "M12 4L23 9L12 14L1 9ZM6 11.500V16.500C8 19 16 19 18 16.500V11.500M23 9V15"
+SECTIONS = [("experience", "Professional experience", "work"), ("projects", "Projects", "flow"), ("skills", "Skills", "sliders"), ("activity", "GitHub activity", "chart"), ("education", "Education and more", "degree")]
+
+
+def section(title, glyph_name, ink):
+    end = 78 + ImageFont.truetype("segoeuib.ttf", SECTION).getlength(title) + 28
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 124" role="img" aria-label="{title}"><defs><linearGradient id="line"><stop stop-color="{VIVID}"/><stop offset="1" stop-color="{VIVID}" stop-opacity=".25"/></linearGradient></defs>'
+            f'<style>text{{font-family:{FONT}}}</style><rect y="56" width="56" height="56" rx="16" fill="{VIVID}"/>' + glyph(glyph_name, 13, 69, 30) + text(78, 98, title, SECTION, ink, 700, 'letter-spacing="-.8"')
+            + f'<rect x="{end:.0f}" y="82" width="{1200 - end:.0f}" height="4" rx="2" fill="url(#line)"/></svg>')
 
 
 # ---------- contact: four parts that join into one bar ----------
@@ -1148,11 +1165,11 @@ def contact(i):
         shape = "M0 1H300M300 71H0"
     fill = f'<path d="{shape}Z" fill="{VIVID if cv else SURFACE}"/>' if first or cv else f'<rect y="1" width="300" height="70" fill="{SURFACE}"/>'
     color = "#ffffff" if cv else INK
-    w = 24 + 12 + ImageFont.truetype("seguisb.ttf", 21).getlength(name)
+    w = 24 + 12 + ImageFont.truetype("seguisb.ttf", BODY).getlength(name)
     x = 150 - w / 2
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 72" role="img" aria-label="{name}">{fill}<path d="{shape}" fill="none" stroke="{VIVID if cv else LINE}" stroke-width="1.5"/>'
             + (f'<path d="M299.5 18V54" stroke="{LINE}" stroke-width="1.5"/>' if i < 2 else "") + icon(key, x, 24, 24, color if cv else ACCENT)
-            + f'<text x="{x + 36:.1f}" y="43.5" font-family="{FONT}" font-size="21" font-weight="600" fill="{color}">{name}</text></svg>')
+            + f'<text x="{x + 36:.1f}" y="44" font-family="{FONT}" font-size="{BODY}" font-weight="600" fill="{color}">{name}</text></svg>')
 
 
 if __name__ == "__main__":
@@ -1162,6 +1179,8 @@ if __name__ == "__main__":
     files["space"] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 1"/>'
     files |= {f"exp-{e[0]}": experience(e) for e in EXPERIENCE} | {f"exp-{e[0]}-more": experience_more(e) for e in EXPERIENCE}
     files |= {f"project-{p[0]}": project(p) for p in PROJECTS} | {f"project-{p[0]}-more": project_more(p) for p in PROJECTS} | {f"contact-{c[0].lower()}": contact(i) for i, c in enumerate(CONTACT)}
+    for part, title, glyph_name in SECTIONS:
+        files |= {f"section-{part}-dark": section(title, glyph_name, INK), f"section-{part}-light": section(title, glyph_name, "#1f2328")}
     for name, svg in files.items():
         (OUT / f"{name}.svg").write_text(svg, encoding="utf-8")
     live = OUT.parent.parent / "skills" / "index.html"  # served by GitHub Pages

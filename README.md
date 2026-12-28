@@ -1,10 +1,10 @@
 <p align="right"><img src="https://komarev.com/ghpvc/?username=adambht&label=PROFILE+VIEWS&style=for-the-badge&color=0d69e6" alt="Profile views"></p>
 
-<p><picture><img src="assets/profile/hero.svg" width="100%" alt="Adam Ben Hadj Tahar, AI and Data Science Engineer. I build AI systems that run in production and create real impact for companies. Agents, RAG, fine-tuning, evaluation, MLOps, generative AI, NLP and NLU, deep learning, machine learning, data science and computer vision."></picture></p>
+<p><picture><img src="assets/profile/hero.svg" width="100%" alt="Adam Ben Hadj Tahar, AI and Data Science Engineer. I build AI systems that run in production and create real impact for companies. Agents, RAG, Fine-tuning, Evaluation, MLOps, Generative AI, NLP / NLU, Deep learning, Machine learning, Data science, Computer vision."></picture></p>
 
 <p><a href="https://linkedin.com/in/adambht"><picture><img src="assets/profile/contact-linkedin.svg" width="25%" alt="LinkedIn"></picture></a><a href="mailto:adam.benhadjtahar01@gmail.com"><picture><img src="assets/profile/contact-email.svg" width="25%" alt="Email"></picture></a><a href="https://x.com/adam_bht"><picture><img src="assets/profile/contact-x.svg" width="25%" alt="X"></picture></a><a href="Adam_Ben_Hadj_Tahar_CV.pdf"><picture><img src="assets/profile/contact-cv.svg" width="25%" alt="CV"></picture></a></p>
 
-<h2>Professional experience</h2>
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/section-experience-dark.svg"><img src="assets/profile/section-experience-light.svg" width="100%" alt="Professional experience"></picture></h3>
 
 <details>
 <summary><picture><img src="assets/profile/exp-fde.svg" width="97%" align="absmiddle" alt="AI Engineer / Forward Deployed Engineer. Contractzlab, Jul 2026 to now. Leading a client project and building new AI agents for the product."></picture></summary>
@@ -31,11 +31,11 @@
 <picture><img src="assets/profile/space.svg" width="16" height="1" alt=""></picture><picture><img src="assets/profile/exp-cnot-more.svg" width="97%" align="absmiddle" alt="Conversation: A chatbot that understands questions about sports events, built with Rasa. Live data: Event information collected from the web with Selenium. Tools: Rasa, Selenium. Techniques: Conversational AI, Web scraping, Real-time data. Full details in the CV."></picture>
 </details>
 
-<h2>Projects</h2>
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/section-projects-dark.svg"><img src="assets/profile/section-projects-light.svg" width="100%" alt="Projects"></picture></h3>
 
 <details>
 <summary><picture><img src="assets/profile/project-factflow.svg" width="97%" align="absmiddle" alt="FactFlow. AI press assistant, 2025. Catches fake news, 4 AI journalists, Shows its reasons, Trained on real talk."></picture></summary>
-<picture><img src="assets/profile/space.svg" width="16" height="1" alt=""></picture><a href="https://github.com/adambht/Agentic-News-Bot"><picture><img src="assets/profile/project-factflow-more.svg" width="97%" align="absmiddle" alt="Catches fake news, with its own checking agent. 4 AI journalists, ask, listen, then score. Shows its reasons, the words that mattered. Trained on real talk, chosen from 463k dialogues. Tools: LangGraph, LangChain, GPT-4o-mini, Mistral-7B, BERT, FAISS, Flask, W&amp;B. Techniques: Multi-agent system, Tool calling, QLoRA fine-tuning, Explainable AI (SHAP)."></picture></a>
+<picture><img src="assets/profile/space.svg" width="16" height="1" alt=""></picture><a href="https://github.com/adambht/Agentic-News-Bot"><picture><img src="assets/profile/project-factflow-more.svg" width="97%" align="absmiddle" alt="Catches fake news, with a checking agent. 4 AI journalists, ask, listen, then score. Shows its reasons, the words that mattered. Trained on real talk, from 463k dialogues. Tools: LangGraph, LangChain, GPT-4o-mini, Mistral-7B, BERT, FAISS, Flask, W&amp;B. Techniques: Multi-agent system, Tool calling, QLoRA fine-tuning, Explainable AI (SHAP)."></picture></a>
 </details>
 
 <details>
@@ -44,13 +44,13 @@
 </details>
 
 <details>
-<summary><picture><img src="assets/profile/project-churn.svg" width="97%" align="absmiddle" alt="Telecom churn. Customer prediction, 2024. Who will leave, When they will leave, Why they leave, Models in a race."></picture></summary>
-<picture><img src="assets/profile/space.svg" width="16" height="1" alt=""></picture><picture><img src="assets/profile/project-churn-more.svg" width="97%" align="absmiddle" alt="Who will leave, spotted one by one. When they will leave, with survival analysis. Why they leave, with explainable AI. Models in a race, 5 types compared. Tools: Python, scikit-learn, XGBoost, SMOTE. Techniques: Survival analysis, Explainable AI, PCA, Class balancing, Cross-validation."></picture>
+<summary><picture><img src="assets/profile/project-churn.svg" width="97%" align="absmiddle" alt="Telecom churn. Customer prediction, 2024. Who will leave, When they leave, Why they leave, Models in a race."></picture></summary>
+<picture><img src="assets/profile/space.svg" width="16" height="1" alt=""></picture><picture><img src="assets/profile/project-churn-more.svg" width="97%" align="absmiddle" alt="Who will leave, spotted one by one. When they leave, with survival analysis. Why they leave, with explainable AI. Models in a race, 5 types compared. Tools: Python, scikit-learn, XGBoost, SMOTE. Techniques: Survival analysis, Explainable AI, PCA, Class balancing, Cross-validation."></picture>
 </details>
 
 <details>
 <summary><picture><img src="assets/profile/project-emotion.svg" width="97%" align="absmiddle" alt="Speech emotion. Voice and diffusion, 2025. Hears feelings, Noise becomes voice, From paper to code, 2 voice libraries."></picture></summary>
-<picture><img src="assets/profile/space.svg" width="16" height="1" alt=""></picture><picture><img src="assets/profile/project-emotion-more.svg" width="97%" align="absmiddle" alt="Hears feelings, not only words. Noise becomes voice, step by step. From paper to code, 2024 research, reproduced. 2 voice libraries, EmoDB and RAVDESS. Tools: PyTorch, EmoDB, RAVDESS. Techniques: Diffusion models, Variational autoencoders, Speech processing."></picture>
+<picture><img src="assets/profile/space.svg" width="16" height="1" alt=""></picture><picture><img src="assets/profile/project-emotion-more.svg" width="97%" align="absmiddle" alt="Hears feelings, not only words. Noise becomes voice, step by step. From paper to code, 2024 research, rebuilt. 2 voice libraries, EmoDB and RAVDESS. Tools: PyTorch, EmoDB, RAVDESS. Techniques: Diffusion models, Variational autoencoders, Speech processing."></picture>
 </details>
 
 <details>
@@ -59,11 +59,11 @@
 </details>
 
 <details>
-<summary><picture><img src="assets/profile/project-xray.svg" width="97%" align="absmiddle" alt="Chest X-ray detection. Medical imaging, 2024. Spots pneumonia, 1 image, many lessons, Starts experienced, Measured, not guessed."></picture></summary>
-<picture><img src="assets/profile/space.svg" width="16" height="1" alt=""></picture><picture><img src="assets/profile/project-xray-more.svg" width="97%" align="absmiddle" alt="Spots pneumonia, and other signs. 1 image, many lessons, with data augmentation. Starts experienced, with transfer learning. Measured, not guessed, with a full evaluation. Tools: TensorFlow, Keras. Techniques: CNN, Transfer learning, Data augmentation, Image processing."></picture>
+<summary><picture><img src="assets/profile/project-xray.svg" width="97%" align="absmiddle" alt="Chest X-ray detection. Medical imaging, 2024. Spots pneumonia, 1 image, many views, Starts experienced, Measured results."></picture></summary>
+<picture><img src="assets/profile/space.svg" width="16" height="1" alt=""></picture><picture><img src="assets/profile/project-xray-more.svg" width="97%" align="absmiddle" alt="Spots pneumonia, and other signs. 1 image, many views, with data augmentation. Starts experienced, with transfer learning. Measured results, with a full evaluation. Tools: TensorFlow, Keras. Techniques: CNN, Transfer learning, Data augmentation, Image processing."></picture>
 </details>
 
-<h2>Skills</h2>
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/section-skills-dark.svg"><img src="assets/profile/section-skills-light.svg" width="100%" alt="Skills"></picture></h3>
 
 <p><a href="https://adambht.github.io/adambht/skills/"><picture><img src="assets/profile/skills.svg" width="100%" alt="Skills. Agents: LangGraph, LangChain, Azure OpenAI, Multi-agent systems, Supervisor, ReAct, Tool calling, Human-in-the-loop, Prompt engineering, JSON. RAG: RAG, GraphRAG, Hybrid retrieval, Embeddings, Neo4j, Azure AI Search, FAISS. Fine-tuning: Hugging Face, PEFT, TRL, LoRA, QLoRA, SFT, RL, ORPO, Small language models, Phi-4-mini, Mistral-7B, Ministral-8B. Evaluation: Explainable AI, SHAP, Attention analysis, LLM-as-a-judge, Benchmarking. MLOps: MLflow, Model registry, Serving endpoints, Langfuse, Weights &amp; Biases, Docker, Git. Databricks: Spark, GPU clusters, SQL warehouse, Jobs, Dashboards. Machine and deep learning: PyTorch, TensorFlow, Keras, scikit-learn, XGBoost, OpenCV, Data analysis, Pandas, NumPy, Matplotlib. NLP / NLU: NLP, NLU, Rasa, BERT. Data: SQL, MySQL, MongoDB, Redis, Oracle, Hadoop, Hive. Code: Python, TypeScript, JavaScript, Java, C++, FastAPI, Flask, REST APIs, Claude Code, OpenAI Codex, Gemini."></picture></a></p>
 
@@ -72,10 +72,10 @@
 <picture><img src="assets/profile/space.svg" width="16" height="1" alt=""></picture><picture><img src="assets/profile/more-tools-open.svg" width="97%" align="absmiddle" alt="AI and data: Anaconda, Google Colab, Power BI, NVIDIA. Code and web: C, C#, .NET, PHP, Symfony, R, HTML5, CSS3, JavaFX, Qt, Streamlit, Firebase, Apache, Yarn, Bash, PowerShell, Windows Terminal, GitHub. Design and other: Photoshop, Illustrator, Premiere Pro, After Effects, Blender, Figma, Canva, Arduino, Cisco, Twilio, Trello, Tampermonkey."></picture>
 </details>
 
-<h2>GitHub activity</h2>
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/section-activity-dark.svg"><img src="assets/profile/section-activity-light.svg" width="100%" alt="GitHub activity"></picture></h3>
 
-<p><picture><img src="assets/profile/activity.svg" width="100%" alt="GitHub activity, public and private. 1,495 contributions, 43 days longest streak, busiest day Thursday, 339 commits, last 12 months, 106 pull requests, 630 active days, 20 stars."></picture></p>
+<p><picture><img src="assets/profile/activity.svg" width="100%" alt="GitHub activity, public and private. 1,496 contributions, 43 days longest streak, busiest day Thursday, 340 commits, last 12 months, 106 pull requests, 631 active days, 20 stars."></picture></p>
 
-<h2>Education and more</h2>
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/section-education-dark.svg"><img src="assets/profile/section-education-light.svg" width="100%" alt="Education and more"></picture></h3>
 
 <p><picture><img src="assets/profile/background.svg" width="100%" alt="Education and more. ESPRIT, 2021 to 2026: AI and Data Science, Master&#x27;s level. 2nd of 270+ teams: University BAL, competition. 5 years in IEEE: CS and CIS chapters, IEEEXtreme 16 to 18. 4 languages: French C1, English B2, German B1, Arabic."></picture></p>
